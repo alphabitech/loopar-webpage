@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "loopar-webpage",
-    "version": "2.6.2"
+    "version": "2.8.1"
   },
   "documents": {
     "Builder:Page Builder": {
@@ -16,7 +16,7 @@
     "App:loopar-webpage": {
       "name": "loopar-webpage",
       "description": "Loopar WebPage",
-      "version": "2.6.2",
+      "version": "2.8.1",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Infinity",
       "is_template": 0,
@@ -138,13 +138,23 @@
         },
         {
           "parent_document": "App",
+          "name": "HXZcgRWuXsxGi7S",
+          "page": "Loopar Computed Fields",
+          "link": "Computed Fields",
+          "parent_menu": "Build",
+          "document_parent_name": null,
+          "router_only": 0,
+          "__position__": 9
+        },
+        {
+          "parent_document": "App",
           "name": "eGR7KWL6F51U5Bc",
           "page": "Loopar Components",
           "link": "Components",
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 9
+          "__position__": 10
         },
         {
           "parent_document": "App",
@@ -154,7 +164,27 @@
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 10
+          "__position__": 11
+        },
+        {
+          "parent_document": "App",
+          "name": "mWq4NzE2daz1bTl",
+          "page": "Loopar Submittable",
+          "link": "Submittable",
+          "parent_menu": "Build",
+          "document_parent_name": null,
+          "router_only": 0,
+          "__position__": 12
+        },
+        {
+          "parent_document": "App",
+          "name": "YbmJweiBeJEHf2R",
+          "page": "Loopar Data Integrity",
+          "link": "Data Integrity",
+          "parent_menu": "Build",
+          "document_parent_name": null,
+          "router_only": 0,
+          "__position__": 13
         },
         {
           "parent_document": "App",
@@ -164,7 +194,7 @@
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 11
+          "__position__": 14
         },
         {
           "parent_document": "App",
@@ -174,7 +204,7 @@
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 12
+          "__position__": 15
         },
         {
           "parent_document": "App",
@@ -184,7 +214,7 @@
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 13
+          "__position__": 16
         },
         {
           "parent_document": "App",
@@ -194,7 +224,7 @@
           "parent_menu": "Doc",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 14
+          "__position__": 17
         },
         {
           "parent_document": "App",
@@ -204,7 +234,7 @@
           "parent_menu": "Security",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 15
+          "__position__": 18
         },
         {
           "parent_document": "App",
@@ -214,7 +244,7 @@
           "parent_menu": "Security",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 16
+          "__position__": 19
         },
         {
           "parent_document": "App",
@@ -224,7 +254,7 @@
           "parent_menu": "Security",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 17
+          "__position__": 20
         },
         {
           "parent_document": "App",
@@ -234,7 +264,7 @@
           "parent_menu": "Doc",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 18
+          "__position__": 21
         },
         {
           "parent_document": "App",
@@ -244,7 +274,7 @@
           "parent_menu": "Platform",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 19
+          "__position__": 22
         },
         {
           "parent_document": "App",
@@ -254,7 +284,7 @@
           "parent_menu": "Platform",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 20
+          "__position__": 23
         },
         {
           "parent_document": "App",
@@ -264,7 +294,7 @@
           "parent_menu": "Platform",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 21
+          "__position__": 24
         },
         {
           "parent_document": "App",
@@ -274,7 +304,7 @@
           "parent_menu": "Platform",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 22
+          "__position__": 25
         },
         {
           "parent_document": "App",
@@ -284,7 +314,7 @@
           "parent_menu": "Platform",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 23
+          "__position__": 26
         },
         {
           "parent_document": "App",
@@ -294,7 +324,7 @@
           "parent_menu": "Doc",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 24
+          "__position__": 27
         },
         {
           "parent_document": "App",
@@ -304,7 +334,7 @@
           "parent_menu": "Operate",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 25
+          "__position__": 28
         },
         {
           "parent_document": "App",
@@ -314,7 +344,7 @@
           "parent_menu": "Operate",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 26
+          "__position__": 29
         },
         {
           "parent_document": "App",
@@ -324,7 +354,7 @@
           "parent_menu": "Operate",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 27
+          "__position__": 30
         },
         {
           "parent_document": "App",
@@ -334,7 +364,7 @@
           "parent_menu": "Operate",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 28
+          "__position__": 31
         },
         {
           "parent_document": "App",
@@ -344,7 +374,7 @@
           "parent_menu": "Doc",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 29
+          "__position__": 32
         },
         {
           "parent_document": "App",
@@ -354,7 +384,7 @@
           "parent_menu": "Reference",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 30
+          "__position__": 33
         },
         {
           "parent_document": "App",
@@ -364,7 +394,7 @@
           "parent_menu": "Reference",
           "document_parent_name": null,
           "router_only": 0,
-          "__position__": 31
+          "__position__": 34
         }
       ],
       "menu_actions": [
@@ -392,6 +422,15 @@
       "app_name": "loopar-webpage",
       "icon": "Infinity",
       "in_sidebar": 1
+    },
+    "Page Builder:Loopar Computed Fields": {
+      "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-computed-fields"
+    },
+    "Page Builder:Loopar Submittable": {
+      "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-submittable"
+    },
+    "Page Builder:Loopar Data Integrity": {
+      "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-data-integrity"
     },
     "Page Builder:Loopar Home": {
       "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-home"
