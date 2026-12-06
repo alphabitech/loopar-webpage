@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "loopar-webpage",
-    "version": "2.9.3"
+    "version": "2.9.5"
   },
   "documents": {
     "Builder:Page Builder": {
@@ -16,7 +16,7 @@
     "App:loopar-webpage": {
       "name": "loopar-webpage",
       "description": "Loopar WebPage",
-      "version": "2.9.2",
+      "version": "2.9.5",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Infinity",
       "is_template": 0,
@@ -36,7 +36,7 @@
       "gap": "",
       "col_padding": "p-8",
       "has_footer": 1,
-      "footer": "<div style=\"display: flex; flex-wrap: wrap; justify-content: space-between; padding: 40px 20px; gap: 30px;\">\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>🚀 Loopar</h3>\r\n    <p>The meta-framework for building full-stack applications visually. Create complete apps with drag-and-drop, no complex setup required.</p>\r\n    <p><strong>📦 GitHub:</strong> <a href=\"https://github.com/alphabit-technology/loopar-framework\">github.com/alphabit-technology/loopar-framework</a></p>\r\n    <p><strong>✉️ Contact:</strong> <a href=\"mailto:hello@loopar.build\">hello@loopar.build</a></p>\r\n  </div>\r\n\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>⚡ Features</h3>\r\n\r\n    <ul>\r\n      <li>Visual drag-and-drop builder</li>\r\n      <li>Auto-recursive Entity architecture</li>\r\n      <li>Multi-database support (MySQL, PostgreSQL, SQLite)</li>\r\n      <li>Multi-tenant ready</li>\r\n      <li>React + Vite + Tailwind CSS</li>\r\n      <li>Zero-config deployment</li>\r\n    </ul>\r\n  </div>\r\n\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>📚 Resources</h3>\r\n\r\n    <ul>\r\n      <li><a href=\"/doc\">Documentation</a></li>\r\n      <li><a href=\"/getting-started\">Getting Started</a></li>\r\n      <li><a href=\"/concepts\">Concepts</a></li>\r\n      <li><a href=\"https://github.com/alphabit-technology/loopar-framework/discussions\">Community</a></li>\r\n    </ul>\r\n  </div>\r\n</div>",
+      "footer": "<div style=\"display: flex; flex-wrap: wrap; justify-content: space-between; padding: 40px 20px; gap: 30px;\">\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>🚀 Loopar</h3>\r\n    <p>The meta-framework for building full-stack applications visually. Create complete apps with drag-and-drop, no complex setup required.</p>\r\n    <p><strong>📦 GitHub:</strong> <a href=\"https://github.com/alphabit-technology/loopar-framework\">github.com/alphabit-technology/loopar-framework</a></p>\r\n    <p><strong>✉️ Contact:</strong> <a href=\"mailto:hello@loopar.build\">[hello@loopar.build](mailto\\:hello@loopar.build)</a></p>\r\n  </div>\r\n\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>⚡ Features</h3>\r\n\r\n    <ul>\r\n      <li>Visual drag-and-drop builder</li>\r\n      <li>Auto-recursive Entity architecture</li>\r\n      <li>Multi-database support (MySQL, PostgreSQL, SQLite)</li>\r\n      <li>Multi-tenant ready</li>\r\n      <li>React + Vite + Tailwind CSS</li>\r\n      <li>Zero-config deployment</li>\r\n    </ul>\r\n  </div>\r\n\r\n  <div style=\"flex: 1; min-width: 280px;\">\r\n    <h3>📚 Resources</h3>\r\n\r\n    <ul>\r\n      <li><a href=\"/doc\">Documentation</a></li>\r\n      <li><a href=\"/getting-started\">Getting Started</a></li>\r\n      <li><a href=\"/concepts\">Concepts</a></li>\r\n      <li><a href=\"https://github.com/alphabit-technology/loopar-framework/discussions\">Community</a></li>\r\n    </ul>\r\n  </div>\r\n</div>",
       "has_copyright": 1,
       "copyright": "***\r\n\r\n<div style=\"text-align: center; padding: 10px; font-size: 0.9em;\">\r\n  <p>© 2026 <strong>Loopar</strong>. All rights reserved. | Made with ❤️ by <a href=\"https://github.com/alphabit-technology\">Alphabit Technology</a></p>\r\n  <p>Open Source under MIT License</p>\r\n</div>",
       "fixed": 1,
@@ -395,6 +395,16 @@
           "document_parent_name": null,
           "router_only": 0,
           "__position__": 34
+        },
+        {
+          "parent_document": "App",
+          "name": "U1sEUlF51LMp4jY",
+          "page": "Meeting Room",
+          "link": "meet",
+          "parent_menu": "",
+          "document_parent_name": "",
+          "router_only": 1,
+          "__position__": 35
         }
       ],
       "menu_actions": [
@@ -521,6 +531,9 @@
     },
     "Page Builder:Loopar Examples": {
       "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-examples"
+    },
+    "Page Builder:Meeting Room": {
+      "__app__": "meet"
     },
     "Entity:Role": {
       "__app__": "loopar"
