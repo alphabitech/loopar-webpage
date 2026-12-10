@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "loopar-webpage",
-    "version": "2.9.5"
+    "version": "2.9.7"
   },
   "documents": {
     "Builder:Page Builder": {
@@ -16,7 +16,7 @@
     "App:loopar-webpage": {
       "name": "loopar-webpage",
       "description": "Loopar WebPage",
-      "version": "2.9.5",
+      "version": "2.9.7",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Infinity",
       "is_template": 0,
