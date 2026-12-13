@@ -67,7 +67,7 @@ blog.dev      = personal-blog
 | Local testing | Every website also answers on \`<domain>.localhost\` (\`blog.dev.localhost\`) — no DNS needed |
 | Desk | **Not served** on website domains: \`/desk\` answers 404 (no redirect revealing where the administration lives). Administer everything from the tenant's main domain |
 | Visitors | Web users can still sign in on website domains — comments, reviews and messages keep working |
-| Caddy | Website domains are registered and get SSL like the main domain |
+| HTTPS | Website domains get their own certificate from the edge, like the main domain |
 | Data | Contact messages record the site they came from; analytics record each page |
 `,
           },

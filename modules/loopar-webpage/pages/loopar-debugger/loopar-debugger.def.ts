@@ -116,8 +116,8 @@ Create them in **API access**: a label, a scope (**read**, or **run** to also st
 Loopar's suite is built on \`node:test\` — no extra dependencies.
 
 \`\`\`bash
-yarn test                                                   # everything
-yarn test:unit                                              # pure modules, no tenant
+bun run test                                                   # everything
+bun run test:unit                                              # pure modules, no tenant
 node --test --test-force-exit test/integration/permissions.test.js   # one file
 \`\`\`
 
@@ -149,7 +149,7 @@ test("the core app is installed", () => t.run(async () => {
 
 | Where | How |
 |-------|-----|
-| Terminal | \`yarn test\` |
+| Terminal | \`bun run test\` |
 | TUI | \`T\` opens the Tests tab: live status per file, failures with their assertion diff; \`a\` all, \`u\` unit, \`i\` integration, \`f\` re-run failed, \`x\` stop |
 | Desk | Debugger → **Tests** (development mode only), or \`POST /api/Debugger/runTests?suite=unit&wait=120\` with a \`run\` token |
 

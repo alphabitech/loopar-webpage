@@ -25,27 +25,19 @@ export default defineEntity({
               element: MARKDOWN,
               data: {
                 label: "Markdown What is Loopar",
-                value: `Loopar is a **full-stack meta-framework** that enables developers to build complete web applications through a visual drag-and-drop interface, while maintaining full programmatic control when needed. Built on modern technologies like Node.js, React, Vite, and Tailwind CSS, Loopar eliminates the traditional barriers between design and development.
+                value: `Loopar is a **full-stack meta-framework** that enables developers to build complete web applications through a visual drag-and-drop interface, while maintaining full programmatic control when needed. Built on modern technologies like Bun, React, Vite, and Tailwind CSS, Loopar eliminates the traditional barriers between design and development.
 
 Unlike conventional frameworks that require extensive configuration and boilerplate code, Loopar automates the creation of database models, controllers, views, and API endpoints. You design visually, and Loopar generates production-ready code.
 
 \`\`\`bash
-# Get started in seconds
-npx loopar-install my-project --port 8080
+# Get started in seconds — Bun is the only requirement
+git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+cd my-project
+bun install
+bun run start
 \`\`\`
 
-> The installer handles everything automatically. Once executed, you'll see the complete installation process in your console:
-
-\`\`\`
-Installing Loopar...
-✓ Creating project structure
-✓ Installing dependencies
-✓ Configuring environment
-✓ Starting application
-
-Loopar initialized on port: 8080
-Continue in your browser to complete installation.
-\`\`\``,
+> \`bun run start\` opens Loopar's terminal manager and starts the core. Open the site it shows (\`http://dev.localhost\`) to continue with the install wizard in your browser.`,
               },
             },
           ],
@@ -247,11 +239,10 @@ All three modes work together seamlessly in the same project.`,
 
 | Technology                        | Purpose                          |
 | --------------------------------- | -------------------------------- |
-| [Node.js](https://nodejs.org/)    | JavaScript runtime               |
-| [Express](https://expressjs.com/) | Web application framework        |
+| [Bun](https://bun.sh/)            | Runtime, HTTP/HTTPS server, SQLite & PostgreSQL clients, package manager, test runner |
 | [Knex](https://knexjs.org/)       | SQL query builder & schema layer |
 | [Socket.IO](https://socket.io/)   | Real-time communication          |
-| [PM2](https://pm2.keymetrics.io/) | Process manager                  |`,
+| Loopar supervisor & edge          | Keeps the core alive; serves every domain with automatic HTTPS |`,
                       },
                     },
                   ],
@@ -301,7 +292,7 @@ Loopar supports multiple database engines through its Knex-based data layer:
 1. **Define Entities**: Create data models by specifying fields and their types through the visual interface
 2. **Design Views**: Use the drag-and-drop designer to create forms, lists, and pages
 3. **Add Logic**: Extend with custom controllers, hooks, and client-side scripts as needed
-4. **Deploy**: Your application is production-ready—deploy to any Node.js hosting environment`,
+4. **Deploy**: Your application is production-ready—deploy to any server that runs Bun — it serves its own domains and HTTPS`,
               },
             },
           ],
@@ -378,8 +369,8 @@ Loopar supports multiple database engines through its Knex-based data layer:
 | Aspect         | Frappe                      | Loopar                         |
 | -------------- | --------------------------- | ------------------------------ |
 | Frontend       | Custom framework            | React + modern stack           |
-| Learning Curve | Steep, proprietary patterns | Familiar React/Node patterns   |
-| Performance    | Python-based                | Node.js with Vite optimization |
+| Learning Curve | Steep, proprietary patterns | Familiar React/TypeScript patterns |
+| Performance    | Python-based                | Bun with Vite optimization     |
 | Design System  | Bootstrap-based             | Tailwind CSS utilities         |`,
               },
             },

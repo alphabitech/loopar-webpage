@@ -852,24 +852,24 @@ Loopar separates client-side and server-side code clearly. Understanding this se
 
 \`\`\`
 /entities/entity-name/
-├── entity-name.json           → Definition (shared)
-├── entity-name.js             → Model (server, Node.js)
-├── entity-name-controller.js  → Controller (server, HTTP actions)
-└── client/*.jsx               → Views (browser, React)
+├── entity-name.def.ts         → Definition (shared)
+├── entity-name.ts             → Model (server, Bun)
+├── entity-name-controller.ts  → Controller (server, HTTP actions)
+└── client/*.tsx               → Views (browser, React)
 \`\`\`
 
 | File | Runs On | Purpose |
 |------|---------|--------|
-| \`.json\` | Both | Element definitions, metadata |
-| \`.js\` | Server | Business logic, hooks, database |
-| \`-controller.js\` | Server | HTTP actions (\`action*\` / \`publicAction*\`) |
-| \`client/*.jsx\` | Client | UI components, interactions |
+| \`.def.ts\` | Both | Element definitions, metadata |
+| \`.ts\` | Server | Business logic, hooks, database |
+| \`-controller.ts\` | Server | HTTP actions (\`action*\` / \`publicAction*\`) |
+| \`client/*.tsx\` | Client | UI components, interactions |
 
 ---
 
-## Server-Side (.js / -controller.js)
+## Server-Side (.ts / -controller.ts)
 
-Runs in Node.js. Has access to:
+Runs in Bun. Has access to:
 
 - Database operations
 - File system
@@ -941,13 +941,13 @@ The server decides which **entry** opens (\`form\`, \`list\`, \`view\`, \`report
 \`\`\`
 ┌─────────────────┐         ┌─────────────────┐
 │     CLIENT      │         │     SERVER      │
-│    (Browser)    │         │    (Node.js)    │
+│    (Browser)    │         │      (Bun)      │
 ├─────────────────┤         ├─────────────────┤
 │                 │  HTTP   │                 │
 │  React View     │ ──────→ │  Controller     │
-│  (client/*.jsx) │ Request │  (-controller)  │
+│  (client/*.tsx) │ Request │  (-controller)  │
 │                 │         │       │         │
-│                 │ ←────── │     Model (.js) │
+│                 │ ←────── │     Model (.ts) │
 │                 │ Response│                 │
 └─────────────────┘         └─────────────────┘
 \`\`\`
@@ -956,7 +956,7 @@ The server decides which **entry** opens (\`form\`, \`list\`, \`view\`, \`report
 
 ## When to Use Each
 
-| Use Model (.js) For | Use Controller For | Use Client (.jsx) For |
+| Use Model (.ts) For | Use Controller For | Use Client (.tsx) For |
 |---------------------|--------------------|----------------------|
 | Data validation | Custom endpoints | UI customization |
 | Business rules | Access control | User interactions |
@@ -991,7 +991,7 @@ Each tenant is an independent site with:
 
 ## Architecture
 
-One Node process — the **core** — owns the HTTP server. It is tenant-less: every request is resolved to its tenant by host name and runs in that tenant's context (database, config, user), so code written with \`loopar.*\` always sees the right tenant.
+One Bun process — the **core** — owns the HTTP server. It is tenant-less: every request is resolved to its tenant by host name and runs in that tenant's context (database, config, user), so code written with \`loopar.*\` always sees the right tenant.
 
 ![Loopar single-core multi-tenant architecture](/assets/public/home-multitenant.svg)
 
@@ -999,8 +999,8 @@ One Node process — the **core** — owns the HTTP server. It is tenant-less: e
 |-------|------|
 | **Core** | One process, one port; serves every tenant |
 | **Tenant registry** | Maps each host (\`acme.com\`, \`acme.localhost\`, website domains) to its tenant |
-| **PM2** | Keeps the core alive (\`loopar-core\`) |
-| **Caddy** | Catch-all: every tenant domain → the core, automatic SSL |
+| **Supervisor** | Loopar's own process manager — keeps the core (\`loopar-core\`) alive |
+| **Edge** | The core's front door on :80/:443 — every tenant domain, automatic HTTPS certificates |
 
 Consequences worth knowing:
 
@@ -1042,7 +1042,7 @@ Consequences worth knowing:
 }
 \`\`\`
 
-plus its generated secrets (session and encryption keys — never share them). Server-wide settings (port, mode, Caddy, Redis) live once in \`config/core.json\`.
+plus its generated secrets (session and encryption keys — never share them). Server-wide settings (port, mode, edge, Redis) live once in \`config/core.json\`.
 
 The **database connection** lives in \`sites/<tenant>/config/db.config.json\`:
 
@@ -1060,8 +1060,6 @@ The **database connection** lives in \`sites/<tenant>/config/db.config.json\`:
 \`\`\`
 
 With no db config, the tenant runs on zero-config SQLite (\`sites/<tenant>/database/\`).
-
-> Older installs kept tenant settings in \`sites/<tenant>/.env\`. \`yarn migrate\` converts them to \`config.json\` once.
 
 ---
 
@@ -1591,8 +1589,8 @@ Quick reference for Loopar terminology.
 | **Workflow** | States and transitions of an entity, as data |
 | **Desk Page** | A Desk-only page; can be an app's home |
 | **Print Format** | A designed printable layout for an entity |
-| **PM2** | Keeps the core process alive (project-local daemon) |
-| **Caddy** | Reverse proxy for SSL and domain routing |
+| **Supervisor** | Loopar's own process manager — keeps the core alive, one per project |
+| **Edge** | The core's built-in front door: domains on :80/:443 and automatic HTTPS |
 
 ---
 

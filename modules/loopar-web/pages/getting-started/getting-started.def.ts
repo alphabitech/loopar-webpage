@@ -22,28 +22,31 @@ export default defineEntity({
             name: "md_quick_start",
             value: `# Quick Start
 
-Get Loopar running with a single command:
+Loopar needs only [Bun](https://bun.sh) 1.4+:
 
 \`\`\`bash
-npx loopar-install my-project --port 8080
+curl -fsSL https://bun.sh/install | bash        # if you don't have Bun yet
+git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+cd my-project
+bun install
+bun run start
 \`\`\`
 
-The installer:
+That:
 
-1. Clones the Loopar framework
-2. Installs every dependency with Yarn (PM2 comes with them — no global install)
-3. Creates the default **dev** site
-4. Opens the **TUI** (the terminal tenant manager), which starts the Loopar core
+1. Installs every dependency with Bun
+2. Creates the default **dev** site
+3. Opens the **TUI** (the terminal tenant manager), which starts the Loopar core
 
 Then open the URL the TUI shows (press \`o\`), for example:
 
 \`\`\`
-http://localhost:8080
+http://dev.localhost
 \`\`\`
 
 The **install wizard** asks for your database, your organization and the Administrator account. When it finishes you land in the **Desk** — Loopar's visual development environment.
 
-> **How it runs:** Loopar runs as **one Node process, the core**. Every site (tenant) is served from that process, each with its own database, configuration and domain. PM2 keeps the core alive; Caddy routes every tenant domain to it and handles SSL.
+> **How it runs:** Loopar runs as **one Bun process, the core**. Every site (tenant) is served from that process, each with its own database, configuration and domain. Loopar's own supervisor keeps the core alive, and the core's **edge** serves every tenant domain on :80/:443 — with automatic Let's Encrypt certificates in production. No PM2, no Caddy, no nginx.
 `,
           },
           imageProps: {},
@@ -66,29 +69,21 @@ Before installing Loopar, ensure your system meets the following requirements:
 
 | Requirement | Version | Notes |
 |-------------|---------|-------|
-| **Node.js** | 22.22+ | Checked on install, by the CLI and when the core boots |
-| **Yarn** | 4+ | **Required** — enabled through Corepack |
+| **Bun** | 1.4+ | The only requirement: it installs, runs, builds and tests Loopar, brings SQLite and PostgreSQL clients, and serves HTTP/HTTPS. Checked on install, by the CLI and when the core boots |
 
-> ⚠️ **Important:** Loopar is a Yarn-workspaces monorepo and **requires Yarn 4+**. npm and pnpm are not supported and can cause dependency-resolution errors.
+> Node.js, Yarn, npm and PM2 are **not** used. Run every command with \`bun\` / \`bun run\`.
 
----
-
-## Process Manager and Proxy
-
-| Tool | Purpose | How you get it |
-|------|---------|----------------|
-| **PM2** | Keeps the core process alive | A project dependency — installed by \`yarn install\`. Loopar runs its own **project-local** daemon (\`.pm2/\`), so no global PM2 is needed |
-| **Caddy** | Routes tenant domains to the core, automatic SSL | Installed on the system (see [Manual Dependencies Installation](#manual-dependencies)). Optional on a development machine |
+Nothing else is needed to run in production: Loopar keeps its core alive with its own supervisor and serves its domains — with automatic HTTPS — through its built-in **edge**. You don't install a process manager or a reverse proxy.
 
 ---
 
 ## Database (one of the following)
 
-| Database | Driver | Recommended For |
+| Database | Client | Recommended For |
 |----------|--------|----------------|
+| SQLite | Built into Bun (\`bun:sqlite\`) | Development & small deployments |
+| PostgreSQL | Built into Bun (\`Bun.SQL\`) | Advanced features & scalability |
 | MySQL / MariaDB | \`mysql2\` | Production environments |
-| PostgreSQL | \`pg\` | Advanced features & scalability |
-| SQLite | \`better-sqlite3\` | Development & small deployments |
 | SQL Server | \`tedious\` | Microsoft-based infrastructure |
 | Oracle | \`oracledb\` | Enterprise Oracle environments |
 
@@ -97,42 +92,21 @@ Before installing Loopar, ensure your system meets the following requirements:
 ## Verify Your Environment
 
 \`\`\`bash
-# Check Node.js version (must be 22.22+)
-node --version
-
-# Check Yarn version (must be 4+)
-yarn --version
+bun --version
+# 1.4.x or newer
 \`\`\`
 
-### Installing Node.js
-
-If you need to install or update Node.js:
+### Installing Bun
 
 \`\`\`bash
-# Using nvm (recommended)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 22
-nvm use 22
-nvm alias default 22
+# macOS / Linux
+curl -fsSL https://bun.sh/install | bash
+
+# Upgrade later
+bun upgrade
 \`\`\`
 
-Or visit [nodejs.org](https://nodejs.org/) for direct downloads.
-
-### Enabling Yarn 4
-
-Yarn 4 ships through Corepack, which is bundled with Node.js 16.9+:
-
-\`\`\`bash
-# Enable Corepack (one time)
-corepack enable
-
-# Activate the latest stable Yarn
-yarn set version stable
-
-# Verify
-yarn --version
-# Should output: 4.x.x
-\`\`\``,
+Install it with the user that runs Loopar — never with \`sudo\`. See [bun.sh](https://bun.sh) for Windows and other options.`,
           },
           imageProps: {},
           style: {},
@@ -148,58 +122,32 @@ yarn --version
 
 ---
 
-## Automatic Installation (Recommended)
-
-One command does everything:
-
-\`\`\`bash
-npx loopar-install my-project --port 8080
-\`\`\`
-
-The installer will:
-
-1. ✅ Clone the Loopar framework
-2. ✅ Install all dependencies with Yarn
-3. ✅ Create the default **dev** site
-4. ✅ Open the TUI, which starts the core
-
-Open the URL the TUI shows to continue with the install wizard.
-
----
-
-## Manual Installation
-
-For more control over the setup process, or if the automatic installation fails.
-
-### 1. Clone the Repository
+## Install from Git
 
 \`\`\`bash
 git clone https://github.com/alphabit-technology/loopar-framework.git my-project
 cd my-project
+bun install
 \`\`\`
 
-### 2. Install Dependencies
+\`bun install\` checks your Bun version and creates the \`dev\` site if it doesn't exist yet.
+
+> Use \`bun install\` only: npm, pnpm and Yarn are not supported — the project's lockfile is \`bun.lock\`.
+
+---
+
+## Start Loopar
 
 \`\`\`bash
-yarn install
+bun run start
 \`\`\`
 
-> ⚠️ **Important:** You must use **Yarn 4+** (enabled through Corepack). npm and pnpm are not supported — they corrupt \`node_modules\` and the lockfile.
-
-\`yarn install\` checks your Node version and creates the \`dev\` site if it doesn't exist yet.
-
-### 3. Start Loopar
-
-\`\`\`bash
-yarn start
-\`\`\`
-
-\`yarn start\` opens the **TUI** (interactive tenant manager) and starts the core if it is down. Press \`o\` (or click the URL) to open the site.
+\`bun run start\` opens the **TUI** (interactive tenant manager) and starts the core if it is down. Press \`o\` (or click the URL) to open the site.
 
 On a server without an interactive terminal, boot the core headless instead:
 
 \`\`\`bash
-yarn serve
+bun run serve
 \`\`\`
 
 ---
@@ -209,10 +157,10 @@ yarn serve
 Open the URL in your browser:
 
 \`\`\`
-http://localhost:3000
+http://dev.localhost
 \`\`\`
 
-You should see the install wizard.
+(or \`http://dev.localhost:3000\`, straight to the core's port). You should see the install wizard.
 `,
           },
           imageProps: {},
@@ -221,83 +169,73 @@ You should see the install wizard.
         {
           element: MARKDOWN,
           data: {
-            label: "Manual Dependencies",
+            label: "Domains & HTTPS",
             key: "md_manual_dependencies",
             id: "manual-dependencies",
             name: "md_manual_dependencies",
-            value: `# Manual Dependencies Installation
+            value: `# Domains & HTTPS
 
-Caddy is a system package. Install it on servers that serve public domains (it is optional on a development machine).
-
----
-
-## PM2
-
-PM2 is a project dependency: \`yarn install\` brings it, and Loopar runs its own **project-local daemon** (state under \`.pm2/\` in the project). You don't need a global PM2 — use the \`yarn\` commands (\`yarn logs\`, \`yarn restart\`…), which always target the right daemon.
-
-To start Loopar automatically after a server reboot, register the boot hook once:
-
-\`\`\`bash
-yarn startup
-\`\`\`
+Loopar serves its own domains: the core's **edge** listens on **:80** and **:443** and gets a free [Let's Encrypt](https://letsencrypt.org) certificate for every public domain of your tenants and websites. There is nothing to install or configure by hand.
 
 ---
 
-## Installing Caddy
+## How a domain gets HTTPS
 
-Caddy is required for production deployments with automatic SSL.
+1. Point the domain's DNS (an \`A\` record) to the server.
+2. Set it as a tenant's **Domain** — or as one of its **Websites** — in the Tenant Manager.
+3. Within a minute the edge checks the domain reaches this server, completes Let's Encrypt's \`http-01\` challenge on :80 and serves the certificate on :443. Plain http is redirected to https.
 
-### Ubuntu/Debian
+Certificates renew by themselves (30 days before they expire). Each domain succeeds or fails on its own, and a certificate is only replaced by a newer valid one: a failed renewal keeps serving the old certificate and retries with growing pauses, so a misconfigured domain never runs into Let's Encrypt's limits.
 
-\`\`\`bash
-sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
-sudo apt update
-sudo apt install caddy
-\`\`\`
+In development HTTPS is off: the edge serves \`*.localhost\` on :80 (no port in the URL) and the core's port keeps working.
 
-### CentOS/RHEL/Fedora
+---
+
+## Certificates from the terminal
 
 \`\`\`bash
-sudo dnf install 'dnf-command(copr)'
-sudo dnf copr enable @caddy/caddy
-sudo dnf install caddy
+bun run certs                                   # every public domain: days left, last error
+bun run certs email you@example.com             # contact for Let's Encrypt's expiry notices
+bun run certs email you@example.com --staging   # Let's Encrypt's test CA (untrusted certs, generous limits)
+bun run certs email you@example.com --production
+bun run certs renew shop.example.com            # renew on the core's next pass (≤ 1 minute)
 \`\`\`
 
-### macOS
+Restart the core (\`bun run restart\`) after changing the email or the CA. Certificates live in \`certs/\` at the project root — keep it out of git (private keys).
+
+---
+
+## What Loopar prepares on the machine
+
+Every time the core starts or restarts, Loopar makes sure the edge can work:
+
+- **Linux:** lets the Bun binary bind ports below 1024 without root (\`setcap cap_net_bind_service\`). A Bun upgrade drops that permission; it is granted again on the next start.
+- **A Caddy left from an older setup** is stopped and kept from starting again (it would hold :80/:443).
+
+Steps that need root go through \`sudo -n\`. If sudo asks for a password, the step is skipped and the exact command to run once is printed in the logs, for example:
 
 \`\`\`bash
-brew install caddy
+sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(which bun)")"
 \`\`\`
 
-### Windows
+macOS lets normal users bind :80/:443 out of the box.
 
-Download from [caddyserver.com/download](https://caddyserver.com/download) or use Chocolatey:
+---
 
-\`\`\`powershell
-choco install caddy
-\`\`\`
+## Settings — \`config/core.json\` → \`edge\`
 
-### Verify Installation
+| Key | Default | Meaning |
+|-----|---------|---------|
+| \`enabled\` | \`true\` | \`false\`: no :80/:443 — tenants on the core port only (a second Loopar install on the machine, or another proxy in front) |
+| \`https\` | on in production | Get certificates and serve :443 |
+| \`email\` | — | Contact for Let's Encrypt |
+| \`staging\` | \`false\` | Use Let's Encrypt's staging CA |
+| \`httpPort\` / \`httpsPort\` | \`80\` / \`443\` | Edge ports |
+| \`redirectHttp\` | \`true\` | http → https for domains with a certificate |
+| \`renewBeforeDays\` | \`30\` | Renew when this many days are left |
+| \`preflight\` | \`true\` | Check a domain reaches this server before asking the CA |
 
-\`\`\`bash
-caddy version
-# Output: v2.x.x
-\`\`\`
-
-### Start Caddy as Service
-
-\`\`\`bash
-# Linux (systemd)
-sudo systemctl enable caddy
-sudo systemctl start caddy
-
-# Check status
-sudo systemctl status caddy
-\`\`\`
-
-> **Note:** Caddy is only required for production deployments. For local development, you can skip Caddy installation.`,
+> Only one program can listen on :80 at a time. With two Loopar installs on one machine, set \`"edge": { "enabled": false }\` on one of them.`,
           },
           imageProps: {},
           style: {},
@@ -319,15 +257,15 @@ sudo systemctl status caddy
                     key: "md_tui",
                     id: "tui",
                     name: "md_tui",
-                    value: `\`yarn start\` — or the installer, as its last step — leaves the terminal open as Loopar's **control console**: the TUI. It starts the core when it is down, shows the state of every tenant and lets you run every server and tenant operation without leaving the terminal. The mouse works everywhere — every button and tab can be clicked.
+                    value: `\`bun run start\` — or the installer, as its last step — leaves the terminal open as Loopar's **control console**: the TUI. It starts the core when it is down, shows the state of every tenant and lets you run every server and tenant operation without leaving the terminal. The mouse works everywhere — every button and tab can be clicked.
 
 \`\`\`bash
-yarn start      # open the TUI (yarn tui does the same)
+bun run start      # open the TUI (bun run tui does the same)
 \`\`\`
 
 **Next:** open the site — click its URL or press \`o\`. A new site greets you with the **install wizard** (next tab).
 
-> The TUI is its own workspace package (\`packages/tui\`, \`loopar-tui\`). Quitting it (\`q\`) closes the console only: **the core keeps running** under PM2 and every tenant keeps serving.
+> The TUI is its own workspace package (\`packages/tui\`, \`loopar-tui\`). Quitting it (\`q\`) closes the console only: **the core keeps running** under Loopar's supervisor and every tenant keeps serving.
 
 ---
 
@@ -380,7 +318,7 @@ The tenant's log lines **live**, newest last, with time stamps. Scroll up to pau
 
 ## Logs Tab
 
-The core's whole log stream — every tenant together, each line tagged with its tenant. \`a\` switches between the core and every PM2 process; arrows and \`PgUp/PgDn\` scroll, \`f\` follows again, \`F5\` reloads.
+The core's whole log stream — every tenant together, each line tagged with its tenant. \`a\` switches between the core and every supervised process; arrows and \`PgUp/PgDn\` scroll, \`f\` follows again, \`F5\` reloads.
 
 ## Tests Tab
 
@@ -423,8 +361,8 @@ Runs the framework's test suite against **throwaway tenants** that are created a
 ## On a Server
 
 - **Install links.** A tenant installed through a public IP or domain needs the one-time **install link** the TUI prints for it (see the *Install Wizard* tab). Local and LAN installs open the wizard directly.
-- **No terminal?** Boot the core headless with \`yarn serve\`; the TUI can be opened any time later over SSH with \`yarn start\` — it attaches to the running core.
-- **Never with \`sudo\`.** Run \`yarn start\` as your normal user (see *Troubleshooting*).
+- **No terminal?** Boot the core headless with \`bun run serve\`; the TUI can be opened any time later over SSH with \`bun run start\` — it attaches to the running core.
+- **Never with \`sudo\`.** Run \`bun run start\` as your normal user (see *Troubleshooting*).
 
 Every TUI action also exists as a CLI command — see the [CLI](/cli) page.
 `,
@@ -489,7 +427,7 @@ If anything fails, the whole first install is **rolled back** and the wizard sta
 
 > **Installing on a remote server:** local and LAN installs open the wizard directly. When you install through the server's public IP or domain, the wizard needs the **install link** that the TUI prints for the site — it carries a one-time token, so nobody else can take over a fresh site. After the install the token stops working.
 
-> **Lost the Administrator password?** \`yarn admin-reset <site> [email]\` creates the Administrator or gives it a new temporary password.
+> **Lost the Administrator password?** \`bun run admin-reset <site> [email]\` creates the Administrator or gives it a new temporary password.
 `,
                   },
                   imageProps: {},
@@ -509,7 +447,7 @@ If anything fails, the whole first install is **rolled back** and the wizard sta
             name: "md_architecture",
             value: `# Architecture Overview
 
-Loopar runs as **one Node process — the core** — that serves every site (tenant). Each request is routed to its tenant by host name; each tenant keeps its own database, configuration, users and domain.
+Loopar runs as **one Bun process — the core** — that serves every site (tenant). Each request is routed to its tenant by host name; each tenant keeps its own database, configuration, users and domain.
 
 ![Loopar single-core multi-tenant architecture](/assets/public/home-multitenant.svg)
 
@@ -517,12 +455,12 @@ Loopar runs as **one Node process — the core** — that serves every site (ten
 
 | Concept | Description |
 |---------|-------------|
-| **Core** | The single process (\`loopar-core\` in PM2) that owns the HTTP server and serves every tenant |
+| **Core** | The single process (\`loopar-core\`) that owns the HTTP server and serves every tenant |
 | **Tenant** | An independent site under \`sites/<name>/\` with its own database, config, users and domain |
 | **dev site** | The default tenant, where you build apps and manage the others |
 | **Mode** | \`development\` (Vite + HMR) or \`production\` (prebuilt bundle) — a **global** switch of the core, not per tenant |
-| **PM2** | Keeps the core alive (project-local daemon) |
-| **Caddy** | Routes every tenant domain to the core and handles SSL |
+| **Supervisor** | Loopar's own process manager: keeps the core alive, restarts it without downtime, brings it back after a reboot |
+| **Edge** | The core's front door on :80/:443 — every tenant domain, automatic HTTPS certificates |
 
 Because every tenant runs inside the same process, a code update reaches all of them at once, and turning a tenant on or off doesn't start or stop any process.
 `,
@@ -544,14 +482,14 @@ my-project/
 ├── apps/                    # Applications, shared by every tenant
 │   └── loopar/              # The core app
 │       ├── installer.json   # App manifest
-│       ├── jobs.js          # Scheduled jobs (optional)
+│       ├── jobs.ts          # Scheduled jobs (optional)
 │       └── modules/
 │           └── core/
-│               ├── entities/<entity>/   # .json + model + controller + client/
+│               ├── entities/<entity>/   # .def.ts + model + controller + client/
 │               ├── pages/<page>/
 │               └── ...
 ├── config/
-│   └── core.json            # Core settings: port, mode, host, Caddy, Redis
+│   └── core.json            # Core settings: port, mode, host, edge, Redis
 ├── sites/                   # One folder per tenant
 │   └── dev/
 │       ├── config.json      # Tenant config: domain, status, websites, secrets
@@ -560,14 +498,16 @@ my-project/
 │       ├── database/        # SQLite file (when using SQLite)
 │       ├── public/uploads/  # Tenant uploads
 │       └── sessions/
+├── certs/                   # HTTPS certificates of the edge (out of git)
 ├── backups/<tenant>/        # Tenant backups
 ├── build/releases/<tag>/    # Production builds (dist → current release)
+├── .loopar/                 # Supervisor state: socket, pid, logs
 ├── packages/                # Framework workspace packages
-│   ├── loopar/              # Core framework (server + client)
-│   ├── db-env/              # Knex-based data layer
-│   ├── server-env/          # Express + Socket.IO
+│   ├── loopar/              # Core framework (server, client, edge, supervisor)
+│   ├── db-env/              # Knex-based data layer (Bun SQLite / PostgreSQL clients)
+│   ├── tui/                 # The terminal tenant manager
 │   └── ...                  # react-env, tailwind-env, markdown, shadcn…
-├── bin/                     # cli/, tui/, build/, setup/
+├── bin/                     # cli/, build/, setup/
 └── test/                    # unit/ and integration/ suites
 \`\`\`
 
@@ -578,18 +518,21 @@ my-project/
 | \`apps/\` | Applications available to every tenant (installed per tenant) |
 | \`config/core.json\` | Server-wide settings — nothing per tenant |
 | \`sites/<tenant>/\` | Each tenant's configuration and data |
+| \`certs/\` | The edge's certificates and ACME account (private keys) |
 | \`backups/\` | Backup archives, one folder per tenant |
 | \`packages/\` | Internal framework packages |
 
 ### File Types
 
+All the code is TypeScript, run directly by Bun.
+
 | File | Purpose |
 |------|--------|
-| \`<entity>.json\` | Element definitions, metadata and structure |
-| \`<entity>.js\` | Model — server-side business logic (optional) |
-| \`<entity>-controller.js\` | Controller — HTTP actions (optional) |
-| \`client/<entity>-*.jsx\` | Client-side React views (optional) |
-| \`sites/<t>/config.json\` | Tenant configuration (older installs used \`.env\` — \`yarn migrate\` converts it) |
+| \`<entity>.def.ts\` | The entity's definition — elements, metadata and structure (written by the designer) |
+| \`<entity>.ts\` | Model — server-side business logic (optional) |
+| \`<entity>-controller.ts\` | Controller — HTTP actions (optional) |
+| \`client/<entity>-*.tsx\` | Client-side React views (optional) |
+| \`sites/<t>/config.json\` | Tenant configuration |
 `,
           },
           imageProps: {},
@@ -598,24 +541,25 @@ my-project/
         {
           element: MARKDOWN,
           data: {
-            label: "PM2 Commands",
+            label: "CLI",
             key: "md_pm2_commands",
             id: "pm2-commands",
             name: "md_pm2_commands",
             value: `# CLI & Process Management
 
-Loopar ships a CLI that drives the core through a **project-local PM2 daemon**. The everyday commands:
+Loopar ships a CLI that drives the core through its **own supervisor** (one per project, state in \`.loopar/\`). The everyday commands:
 
 \`\`\`bash
-yarn start          # open the TUI (and start the core if it is down)
-yarn logs           # tail the logs
-yarn restart        # restart the core
-yarn tenant list    # tenants and their status
-yarn build          # production build
-yarn prod           # switch the core to production and boot
+bun run start          # open the TUI (and start the core if it is down)
+bun run logs           # tail the logs
+bun run restart        # restart the core (no downtime in production on Linux)
+bun run tenant list    # tenants and their status
+bun run build          # production build
+bun run prod           # switch the core to production and boot
+bun run certs          # HTTPS certificates of every public domain
 \`\`\`
 
-> **Mode is global.** Development (Vite + HMR) or production (prebuilt bundle) applies to the whole core — toggle it with \`m\` in the TUI or \`yarn prod\`.
+> **Mode is global.** Development (Vite + HMR) or production (prebuilt bundle) applies to the whole core — toggle it with \`m\` in the TUI or \`bun run prod\`.
 
 The full list of commands and TUI keys is on the [CLI](/cli) page.
 `,
@@ -631,7 +575,7 @@ The full list of commands and TUI keys is on the [CLI](/cli) page.
             name: "md_tenant_management",
             value: `# Tenant Management
 
-Tenants are managed from the **TUI** (\`yarn start\`) or from the **Tenant Manager** in the Desk of your dev site.
+Tenants are managed from the **TUI** (\`bun run start\`) or from the **Tenant Manager** in the Desk of your dev site.
 
 ---
 
@@ -663,7 +607,7 @@ There is no port to choose: every tenant is served by the core on its single por
 | **Start / Stop** | Turn the tenant on or off inside the core. Off tenants answer with a suspended page; nothing is deleted |
 | **Restart** | Re-initialize the tenant (reloads its configuration and apps) |
 | **Reset** | Wipe the tenant's database and start over from the install wizard |
-| **Destroy** | Delete the tenant completely: its database, \`sites/<name>/\` and its Caddy route |
+| **Destroy** | Delete the tenant completely: its database and \`sites/<name>/\` (the edge stops serving its domain) |
 | **Core: Dev / Prod** | Switch the **whole core** between development and production |
 | **Build / Deploy** | Full rebuild, or promote \`build/staging\` to a new live release |
 
@@ -695,16 +639,20 @@ Create → Install wizard → Build your apps → Assign a domain → Live (http
 
 ## Prerequisites
 
-1. **Caddy** installed and running on the server
+1. A Linux server with **Bun** installed for the user that runs Loopar (never root)
 2. Each tenant **domain pointing** to the server's IP
-3. **Ports 80/443 open**
+3. **Ports 80/443 open** to the internet (keep the core port, 3000 by default, closed)
 
 ---
 
-## Step 1: Build
+## Step 1: Install and Build
 
 \`\`\`bash
-yarn build
+git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+cd my-project
+bun install
+bun run certs email you@example.com     # contact for Let's Encrypt
+bun run build
 \`\`\`
 
 The build writes a versioned release under \`build/releases/<tag>/\` and swaps the \`dist\` symlink atomically — the previous release keeps serving until the new one is ready.
@@ -712,35 +660,42 @@ The build writes a versioned release under \`build/releases/<tag>/\` and swaps t
 ## Step 2: Switch the Core to Production
 
 \`\`\`bash
-yarn prod
+bun run prod
 \`\`\`
 
-(or \`m\` in the TUI, or **Core: Prod** in the Tenant Manager). \`yarn prod\` refuses to switch when there is no build.
+(or \`m\` in the TUI, or **Core: Prod** in the Tenant Manager). \`bun run prod\` refuses to switch when there is no build.
+
+Before the core starts, Loopar prepares the machine: it lets Bun bind :80/:443 and stops any old Caddy that would hold them (see [Domains & HTTPS](#manual-dependencies)).
 
 ## Step 3: Assign Domains
 
-In the Tenant Manager, set each tenant's **Domain** (e.g. \`myapp.com\`) and save. Loopar registers the domain in Caddy, which obtains the SSL certificate automatically.
+In the Tenant Manager, set each tenant's **Domain** (e.g. \`myapp.com\`) and save. The edge requests its certificate within a minute. Check with:
+
+\`\`\`bash
+bun run certs
+\`\`\`
 
 ## Step 4: Survive Reboots
 
 \`\`\`bash
-yarn startup
+bun run startup
 \`\`\`
+
+On Linux it writes a systemd unit and prints the two \`sudo\` lines that install it — the only commands that ever need root.
 
 ---
 
 ## What Happens Behind the Scenes
 
 \`\`\`
-browser ──https──► Caddy (:443, automatic SSL)
-                     │  every tenant domain
-                     ▼
-                 Loopar core (one process, one port)
+browser ──https──► Loopar core — edge (:80 / :443, automatic certificates)
                      │  Host → tenant
           ┌──────────┼──────────┐
           ▼          ▼          ▼
        client-a   client-b   dev …   (own database, config, users)
 \`\`\`
+
+One process, no proxy in between: the same Bun process terminates TLS and renders the tenant.
 
 ---
 
@@ -750,9 +705,10 @@ browser ──https──► Caddy (:443, automatic SSL)
 |--------|-------------|------------|
 | Mode (\`config/core.json\` → \`nodeEnv\`) | \`development\` | \`production\` |
 | Client code | Vite middleware + HMR | Prebuilt, compressed bundle |
+| Edge | :80 only (\`*.localhost\` without port) | :80 + :443 with automatic certificates |
+| Restart | Stop + start | New core takes over before the old one drains (no downtime, Linux) |
 | Debugger | On by default | Off unless \`"debug": true\` |
 | Test runs from the Desk | Allowed | Disabled |
-| Caddy | Tries \`:80\`, falls back to a free port | \`:80\` / \`:443\` or fails loudly |
 
 The mode applies to **every tenant** at once: one core, one mode.
 
@@ -762,8 +718,9 @@ The mode applies to **every tenant** at once: one core, one mode.
 
 \`\`\`bash
 git pull
-yarn deps          # reproducible install, only when dependencies changed
-yarn build
+bun run deps          # reproducible install, only when dependencies changed
+bun run build
+bun run restart
 \`\`\`
 
 Then update each app from the **App Manager** of every tenant that uses it (schema changes are applied per tenant). A safety backup is taken before an app is installed or updated.
@@ -785,26 +742,17 @@ Common issues and their solutions.
 
 ---
 
-## Yarn Version Issues
+## Wrong Bun Version
 
 \`\`\`
-Error: This project requires Yarn 4+
+Loopar needs Bun 1.4 or newer
 \`\`\`
 
-**Solution:** Enable Yarn 4 through Corepack:
+**Solution:**
 
 \`\`\`bash
-corepack enable
-yarn set version stable
-yarn --version
-# Should output: 4.x.x
-\`\`\`
-
-If an old global Yarn is shadowing the project version:
-
-\`\`\`bash
-corepack enable
-yarn set version stable
+bun upgrade
+bun --version
 \`\`\`
 
 ---
@@ -813,14 +761,14 @@ yarn set version stable
 
 \`\`\`bash
 # See why
-yarn logs loopar-core
+bun run logs loopar-core
 
 # Is the port already in use?
-lsof -i :3000
+lsof -nP -iTCP:3000 -sTCP:LISTEN
 
-# Clean slate: kill the daemon and start again
-yarn kill
-yarn start
+# Clean slate: stop everything (and the supervisor) and start again
+bun run kill
+bun run start
 \`\`\`
 
 The TUI header shows the core state (\`● server up\` / \`✖ server down\`); press \`c\` to start it.
@@ -847,46 +795,37 @@ FLUSH PRIVILEGES;
 
 ---
 
-## \`pm2\` Not Found
-
-You don't need a global PM2: it is a project dependency and Loopar runs its own daemon. Use \`yarn logs\`, \`yarn restart\`, \`yarn stop\`… instead of \`pm2 …\`. If \`yarn\` commands fail, run \`yarn install\` again.
-
----
-
-## Caddy Not Registering Domain
+## A Domain Has No Certificate
 
 \`\`\`bash
-# Check if Caddy is running
-sudo systemctl status caddy
-
-# Check Caddy logs
-journalctl -u caddy -f
-
-# Verify Admin API is accessible
-curl http://localhost:2019/config/
+bun run certs        # shows each domain's last error and next try
 \`\`\`
 
 **Common causes:**
-- Caddy not running
-- Port 2019 blocked
-- Domain DNS not pointing to server
+
+- **DNS** doesn't point to this server yet (\`dig myapp.com\`).
+- **Port 80 closed** in the server's or the cloud provider's firewall — Let's Encrypt validates over http on :80.
+- **Cloudflare proxy** (orange cloud) with *Always Use HTTPS*: the http check gets redirected. Turn that option off for the domain (or use DNS only).
+
+After fixing the cause, ask for it right away instead of waiting for the next try:
+
+\`\`\`bash
+bun run certs renew myapp.com
+\`\`\`
 
 ---
 
-## SSL Certificate Not Generated
+## The Edge Can't Take :80 / :443
 
-**Requirements for automatic SSL:**
-- Domain must resolve to your server's IP
-- Ports 80 and 443 must be open
-- Caddy must be able to reach Let's Encrypt
+The logs say \`No permission to listen on :80\` or \`Port 80 is in use\`.
 
-\`\`\`bash
-# Test domain resolution
-dig myapp.com
+- **No permission (Linux):** restart the core with \`bun run restart\` — Loopar grants Bun the low ports through sudo. If sudo needs a password, run once:
 
-# Check if ports are open
-sudo ufw status
-\`\`\`
+  \`\`\`bash
+  sudo setcap cap_net_bind_service=+ep "$(readlink -f "$(which bun)")"
+  \`\`\`
+
+- **In use:** another web server holds the port. Find it with \`sudo lsof -nP -iTCP:80 -sTCP:LISTEN\` and stop it (a Caddy from an older setup is stopped automatically). If it's another Loopar install on the same machine, set \`"edge": { "enabled": false }\` in one of them.
 
 ---
 
@@ -895,27 +834,10 @@ sudo ufw status
 The tenant is turned off. Turn it on:
 
 \`\`\`bash
-yarn tenant on my-site
+bun run tenant on my-site
 \`\`\`
 
 or **Start** it from the Tenant Manager / TUI (\`s\`).
-
----
-
-## Node Version Mismatch
-
-\`\`\`
-Error: The engine "node" is incompatible
-\`\`\`
-
-**Solution:** Loopar requires Node **22.22+**:
-
-\`\`\`bash
-# Using nvm
-nvm install 22
-nvm use 22
-nvm alias default 22
-\`\`\`
 
 ---
 
@@ -925,7 +847,7 @@ nvm alias default 22
 Error: EACCES: permission denied, open '...'
 \`\`\`
 
-**Never fix this with \`sudo\`.** Loopar only writes inside your project folder and your user's home (pm2, Caddy storage) — a normal user already has all the access it needs. An \`EACCES\` almost always means a past \`sudo\` run left root-owned files behind, which breaks every later run without it.
+**Never fix this with \`sudo\`.** Loopar only writes inside your project folder — a normal user already has all the access it needs. An \`EACCES\` almost always means a past \`sudo\` run left root-owned files behind, which breaks every later run without it.
 
 Reclaim ownership instead of escalating:
 
@@ -935,16 +857,9 @@ sudo find . -user root | head
 
 # Take your files back (one time)
 sudo chown -R "$(whoami)" .
-sudo chown -R "$(whoami)" "$HOME/Library/Application Support/Caddy" 2>/dev/null
 \`\`\`
 
-**Low ports without root:** macOS allows binding 80/443 unprivileged out of the box. On Linux, grant it to Caddy once:
-
-\`\`\`bash
-sudo setcap 'cap_net_bind_service=+ep' $(which caddy)
-\`\`\`
-
-Then always run \`yarn start\` / \`yarn serve\` as your normal user — never with \`sudo\`.`,
+Then always run \`bun run start\` / \`bun run serve\` as your normal user — never with \`sudo\`.`,
           },
           imageProps: {},
           style: {},
@@ -981,7 +896,7 @@ Congratulations! You have Loopar running. Here's what to explore next:
 
 ## Create Your First Tenant
 
-1. Open **Tenant Manager** (or the TUI with \`yarn start\`)
+1. Open **Tenant Manager** (or the TUI with \`bun run start\`)
 2. Create a tenant and open it — its install wizard runs
 3. Install your app on the tenant from its App Manager
 4. When ready, assign a domain and deploy to production

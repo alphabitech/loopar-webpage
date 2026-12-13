@@ -143,22 +143,22 @@ To restore into a **new** tenant instead (to inspect old data, or move a site to
 The backup engine works without booting the framework, so a tenant that won't start can still be backed up and restored.
 
 \`\`\`bash
-yarn backup                                   # last backup of every tenant
-yarn backup create <tenant|--all> [--local]   # --local: keep it on this server only
-yarn backup list <tenant>                     # local and remote backups
-yarn backup restore <tenant> <file> [--as <new>] [--passphrase <p>] [--yes]
-yarn backup delete <tenant> <file> [--local|--remote]
+bun run backup                                   # last backup of every tenant
+bun run backup create <tenant|--all> [--local]   # --local: keep it on this server only
+bun run backup list <tenant>                     # local and remote backups
+bun run backup restore <tenant> <file> [--as <new>] [--passphrase <p>] [--yes]
+bun run backup delete <tenant> <file> [--local|--remote]
 \`\`\`
 
-A restore **in place** needs the tenant turned off (\`yarn tenant off <tenant>\`); \`--as <new>\` restores into a new tenant.
+A restore **in place** needs the tenant turned off (\`bun run tenant off <tenant>\`); \`--as <new>\` restores into a new tenant.
 
 In the TUI, select a tenant and press **\`B\`**: \`n\` backs up now, \`r\` restores the selected archive, \`d\` deletes it.
 
 ### Moving a site to another server
 
-1. \`yarn backup create my-site\` on the old server (download it from the Desk if it isn't in a remote destination).
+1. \`bun run backup create my-site\` on the old server (download it from the Desk if it isn't in a remote destination).
 2. Copy the archive to \`backups/my-site/\` on the new server — or upload it from the new site's Backups page.
-3. \`yarn backup restore my-site <file> --as my-site\` (it creates the tenant on the new server).
+3. \`bun run backup restore my-site <file> --as my-site\` (it creates the tenant on the new server).
 4. Point the domain to the new server.
 `,
           },

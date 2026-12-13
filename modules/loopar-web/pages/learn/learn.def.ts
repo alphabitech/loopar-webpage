@@ -40,7 +40,7 @@ Welcome to the Loopar tutorials. These hands-on guides will take you from zero t
 
 Before starting, make sure you have:
 
-- ✅ Loopar installed and running (\`npx loopar-install my-project\`)
+- ✅ Loopar installed and running (\`bun install && bun run start\` — see [Getting Started](/getting-started))
 - ✅ Access to \`http://localhost:3000\`
 - ✅ Completed the setup wizard
 - ✅ Logged into the Desk
@@ -1318,7 +1318,7 @@ export default class Task extends BaseDocument {
 
 ## Step 1: Create a New Tenant
 
-1. In your **dev** site, open **Tenant Manager** (or run \`yarn start\` and press \`n\` in the TUI)
+1. In your **dev** site, open **Tenant Manager** (or run \`bun run start\` and press \`n\` in the TUI)
 2. Click **New**
 3. Configure:
 
@@ -1359,8 +1359,8 @@ The app is now installed on this tenant with all its modules, entities and pages
 On the server (with the code pulled):
 
 \`\`\`bash
-yarn build
-yarn prod        # switches the whole core to production
+bun run build
+bun run prod        # switches the whole core to production
 \`\`\`
 
 Production mode is global: every tenant on this core now serves the prebuilt bundle.
@@ -1369,13 +1369,13 @@ Production mode is global: every tenant on this core now serves the prebuilt bun
 
 ## Step 5: Assign the Real Domain
 
-You need a domain pointing to the server and Caddy running on it.
+You need a domain pointing to the server, with ports 80 and 443 open.
 
 1. Open **Tenant Manager** → \`acme-corp\`
 2. Set **Domain** to \`tasks.acme-corp.com\`
 3. Click **Save**
 
-Loopar registers the domain with Caddy, which obtains the SSL certificate (Let's Encrypt) automatically.
+Within a minute the core's edge obtains the SSL certificate (Let's Encrypt) automatically and starts serving the domain over HTTPS.
 
 ---
 
@@ -1383,10 +1383,10 @@ Loopar registers the domain with Caddy, which obtains the SSL certificate (Let's
 
 \`\`\`bash
 # The core is up
-yarn logs loopar-core
+bun run logs loopar-core
 
-# Caddy has the route
-curl -s http://localhost:2019/config/ | grep acme-corp
+# The domain has its certificate
+bun run certs
 \`\`\`
 
 Your site is now live at \`https://tasks.acme-corp.com\`!

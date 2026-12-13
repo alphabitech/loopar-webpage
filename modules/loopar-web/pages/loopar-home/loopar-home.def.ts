@@ -106,7 +106,7 @@ export default defineEntity({
                             {
                               node: "paragraph7",
                               element: PARAGRAPH,
-                              data: { text: "npx loopar-install my-project", class: "text-muted-foreground text-sm mt-6 font-mono" },
+                              data: { text: "git clone …/loopar-framework my-project && bun install", class: "text-muted-foreground text-sm mt-6 font-mono" },
                             },
                           ],
                         },
@@ -782,7 +782,7 @@ export default defineEntity({
                   node: "feature_card84",
                   element: FEATURE_CARD,
                   data: {
-                    text: "One-command npx installer and automatic scaffolding for modules, entities and apps. Zero to running in under 5 minutes.",
+                    text: "One runtime — Bun — and nothing else: no Node, PM2 or proxy to install. Automatic scaffolding for modules, entities and apps. Zero to running in under 5 minutes.",
                     icon: "Terminal",
                     icon_size: "lg",
                     icon_opacity: "medium",
@@ -1163,7 +1163,7 @@ export default defineEntity({
                         value: `**Frontend** · React + Vite
 *vs. custom framework*
 
-**Stack** · Node.js
+**Stack** · Bun
 *vs. Python*
 
 **Styling** · Tailwind CSS
@@ -1401,8 +1401,8 @@ export default defineEntity({
                   data: {
                     background_image: [
                       {
-                        name: "nodejs-original.svg",
-                        src: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+                        name: "bun-original.svg",
+                        src: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bun/bun-original.svg",
                       },
                     ],
                     background_size: "contain",
@@ -1412,7 +1412,7 @@ export default defineEntity({
                 {
                   node: "paragraph135",
                   element: PARAGRAPH,
-                  data: { text: "Node.js", class: "text-muted-foreground mt-2 text-sm" },
+                  data: { text: "Bun", class: "text-muted-foreground mt-2 text-sm" },
                 },
               ],
             },
@@ -1575,7 +1575,10 @@ export default defineEntity({
                       element: MARKDOWN,
                       data: {
                         value: `\`\`\`bash
-npx loopar-install my-project --port 8080
+git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+cd my-project
+bun install
+bun run start
 \`\`\``,
                         label: "Step 1 panel code",
                       },
@@ -1675,7 +1678,7 @@ npx loopar-install my-project --port 8080
                       data: {
                         value: `\`\`\`bash
 # design visually in the browser
-yarn start   # run again anytime
+bun run start   # run again anytime
 \`\`\``,
                         label: "Step 3 panel code",
                       },
@@ -1772,5 +1775,5 @@ yarn start   # run again anytime
     },
   ],
   __ENTITY__: "Page Builder",
-  seo: "{\"title\":\"Loopar — Visual Full-Stack Framework for Node.js\",\"description\":\"Design entities, pages and forms in the browser and ship the full stack: database, API, React views, multi-tenancy and SSL. Open source, MIT.\",\"og_title\":\"Loopar — design your app in the browser, ship the full stack\",\"image\":\"/assets/public/og-loopar.jpg\"}",
+  seo: "{\"title\":\"Loopar — Visual Full-Stack Framework for Bun\",\"description\":\"Design entities, pages and forms in the browser and ship the full stack: database, API, React views, multi-tenancy and SSL. Open source, MIT.\",\"og_title\":\"Loopar — design your app in the browser, ship the full stack\",\"image\":\"/assets/public/og-loopar.jpg\"}",
 });

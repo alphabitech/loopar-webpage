@@ -61,7 +61,7 @@ Every request is resolved to one tenant **before** any controller runs, and that
             value: `## Sessions and Cookies
 
 - The session is a **JWT in an httpOnly cookie** — page scripts can't read it. It lasts one day and is refreshed when it gets close to expiry.
-- Cookies are \`SameSite=Lax\` and \`Secure\` whenever the request is HTTPS (Loopar trusts \`X-Forwarded-Proto\` only from the local Caddy proxy).
+- Cookies are \`SameSite=Lax\` and \`Secure\` whenever the request is HTTPS (over the edge's own TLS, or \`X-Forwarded-Proto\` from a proxy on the same machine — never from anywhere else).
 - **Disabling a user ends their session.** The \`disabled\` flag is checked on every authenticated request and its cache is invalidated when the User is saved, so a disabled user is out on their next click — no need to wait for the token to expire.
 - **Desk vs website accounts.** \`System\` users work in the desk; \`Web\` users (self sign-up, OAuth sign-up) are bounced from it. On a website domain only \`Web\` users can sign in, with the same error as a wrong password, so the public login can't be used to probe administrator accounts.
 - **Two-factor authentication.** Any user can protect the account with an authenticator app. When it's on, *every* login path — password, Google/GitHub, cloud claim link — stops at a code step before the session is opened. See the two-factor section on [Authentication](/authentication).`,
@@ -185,7 +185,7 @@ Before a tenant is installed, its setup wizard has to be reachable without a use
             id: "security-checklist",
             value: `## Production Checklist
 
-- **Serve over HTTPS** through Caddy — it enables \`Secure\` cookies and HSTS.
+- **Serve over HTTPS** — the edge gets the certificates by itself in production (\`bun run certs\` to check); HTTPS enables \`Secure\` cookies and HSTS.
 - **Keep the dev site private.** It is the control center for every tenant.
 - **Turn on two-factor authentication** for every \`System\` user, starting with Administrator (Profile → Security).
 - **Turn on scheduled, encrypted backups with a remote copy** ([Backups](/backups)). Each archive includes \`sites/<tenant>/config.json\` — its key decrypts the tenant's stored secrets — so keep the passphrase and the destination private.
@@ -193,7 +193,7 @@ Before a tenant is installed, its setup wizard has to be reachable without a use
 - **Review every \`publicAction*\`** in your apps: they skip login, permissions and CSRF, so they must validate their own input.
 - **Grant the least you need.** Prefer \`own\` (or \`customer\` for portal users) scope for user-facing documents, and keep \`*:*\` for administrators.
 - **Keep the Debugger off in production** (the default) and revoke debug tokens you no longer use.
-- **Know the way back in:** \`yarn mfa-reset <tenant> <user>\` turns off two-factor for a user who lost their phone and recovery codes; \`yarn admin-reset <tenant> [email]\` recreates the Administrator or gives it a temporary password.`,
+- **Know the way back in:** \`bun run mfa-reset <tenant> <user>\` turns off two-factor for a user who lost their phone and recovery codes; \`bun run admin-reset <tenant> [email]\` recreates the Administrator or gives it a temporary password.`,
           },
         },
       ],

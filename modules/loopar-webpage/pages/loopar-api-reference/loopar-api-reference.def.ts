@@ -822,7 +822,7 @@ The entity name and action resolved from the URL (\`/{workspace}/{document}/{act
 
 ### this.req / this.res
 
-The underlying Express request and response.
+The underlying request and response (Loopar's HTTP layer on Bun, Express-style API: \`req.query\`, \`req.body\`, \`res.json()\`…).
 
 \`\`\`javascript
 async actionExport() {

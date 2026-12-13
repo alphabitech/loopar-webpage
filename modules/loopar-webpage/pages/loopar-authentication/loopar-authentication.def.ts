@@ -240,7 +240,7 @@ The login form shows the code step by itself, inside the modal or on the full pa
 - **The server** — the way back in for the Administrator itself:
 
 \`\`\`bash
-yarn mfa-reset <tenant> <user>
+bun run mfa-reset <tenant> <user>
 \`\`\`
 
 ## Custom Login Flows

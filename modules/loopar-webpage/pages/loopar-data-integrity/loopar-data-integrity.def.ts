@@ -155,9 +155,9 @@ Nobody writes foreign keys by hand. \`syncForeignKeys\` compares the keys the en
 
 - at the end of every build — boot, saving an entity in the Designer, installing an app;
 - after migrating a tenant to another engine (the keys are added once every record is in);
-- on demand: \`yarn integrity <tenant> --sync\`.
+- on demand: \`bun run integrity <tenant> --sync\`.
 
-Before creating a key, the column is prepared: \`''\` becomes \`NULL\`, a \`TEXT\` column becomes \`VARCHAR(255)\`, and the target gets \`UNIQUE(name)\`. A key whose data still has orphans — or whose target has two records with the same name — is **not created**: it is reported, and \`yarn integrity\` lists the rows to fix.
+Before creating a key, the column is prepared: \`''\` becomes \`NULL\`, a \`TEXT\` column becomes \`VARCHAR(255)\`, and the target gets \`UNIQUE(name)\`. A key whose data still has orphans — or whose target has two records with the same name — is **not created**: it is reported, and \`bun run integrity\` lists the rows to fix.
 
 New \`connection\` columns are created as \`VARCHAR\` from the start (multiple connections stay \`TEXT\`: they hold JSON).
 
@@ -198,10 +198,10 @@ Each tenant has an integrity mode, in \`sites/<tenant>/config.json\`:
 ## Checking a tenant
 
 \`\`\`bash
-yarn integrity <tenant>              # report, changes nothing
-yarn integrity <tenant> --fix-empty  # store '' connections as NULL
-yarn integrity <tenant> --sync       # reconcile the foreign keys
-yarn integrity <tenant> --json       # machine-readable; exit code 2 when there are issues
+bun run integrity <tenant>              # report, changes nothing
+bun run integrity <tenant> --fix-empty  # store '' connections as NULL
+bun run integrity <tenant> --sync       # reconcile the foreign keys
+bun run integrity <tenant> --json       # machine-readable; exit code 2 when there are issues
 \`\`\`
 
 The report lists:
@@ -215,15 +215,15 @@ The report lists:
 
 ### Turning it on for an existing tenant
 
-1. \`yarn integrity <tenant>\` — see the size of the problem.
+1. \`bun run integrity <tenant>\` — see the size of the problem.
 2. Set \`"integrity": "warn"\` and run the tenant normally; watch the \`[integrity:warn]\` lines.
 3. Fix the data (and the flows that produce bad data); \`--fix-empty\` for the empty connections.
-4. Remove the \`integrity\` key (back to strict) and run \`yarn integrity <tenant> --sync\`.
+4. Remove the \`integrity\` key (back to strict) and run \`bun run integrity <tenant> --sync\`.
 `,
           },
         },
       ],
     },
   ],
-  seo: "{\"title\": \"Data Integrity | Loopar Docs\", \"description\": \"How Loopar keeps references valid: ORM link checks, cascades through models, RESTRICT foreign keys, integrity mode and yarn integrity.\", \"image\": \"/assets/public/og-loopar.jpg\"}",
+  seo: "{\"title\": \"Data Integrity | Loopar Docs\", \"description\": \"How Loopar keeps references valid: ORM link checks, cascades through models, RESTRICT foreign keys, integrity mode and bun run integrity.\", \"image\": \"/assets/public/og-loopar.jpg\"}",
 });
