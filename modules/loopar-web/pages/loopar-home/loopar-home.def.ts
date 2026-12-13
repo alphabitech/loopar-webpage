@@ -379,7 +379,7 @@ export default defineEntity({
                           node: "paragraph37",
                           element: PARAGRAPH,
                           data: {
-                            text: "Model entities, pages and workflows visually — or in JSON.",
+                            text: "Model entities, pages and workflows visually — or in TypeScript.",
                             class: "text-muted-foreground",
                           },
                         },
@@ -504,7 +504,7 @@ export default defineEntity({
               node: "paragraph55",
               element: PARAGRAPH,
               data: {
-                text: "An Entity is the master builder. From a single JSON definition, Loopar produces every layer your app needs — and you can extend any of them.",
+                text: "An Entity is the master builder. From a single definition — one TypeScript file — Loopar produces every layer your app needs — and you can extend any of them.",
                 class: "text-muted-foreground text-lg max-w-2xl mx-auto",
               },
             },
@@ -595,7 +595,7 @@ export default defineEntity({
                   node: "feature_card68",
                   element: FEATURE_CARD,
                   data: {
-                    text: "Routing, SSR, ORM, workflows, backups, multi-tenant and automatic SSL — everything you need for production, with no configuration from scratch.",
+                    text: "Routing, SSR, ORM, workflows, backups, multi-tenant and automatic HTTPS — everything you need for production, built in. Nothing else to install.",
                     animation_duration: 1000,
                     variant: "elevated",
                     icon: "Layers",
@@ -782,7 +782,7 @@ export default defineEntity({
                   node: "feature_card84",
                   element: FEATURE_CARD,
                   data: {
-                    text: "One runtime — Bun — and nothing else: no Node, PM2 or proxy to install. Automatic scaffolding for modules, entities and apps. Zero to running in under 5 minutes.",
+                    text: "One runtime — Bun — and nothing else: no Node, PM2 or reverse proxy. Built-in HTTPS with automatic Let's Encrypt certificates, a CLI and a terminal manager, scaffolding for modules, entities and apps.",
                     icon: "Terminal",
                     icon_size: "lg",
                     icon_opacity: "medium",
@@ -790,7 +790,7 @@ export default defineEntity({
                     image_height: "h-44",
                     align: "start",
                     animation_duration: 1000,
-                    title: "CLI & Scaffolding",
+                    title: "Bun Only, Zero Setup",
                   },
                 },
               ],
@@ -866,7 +866,7 @@ export default defineEntity({
                   node: "feature_card_f4_2",
                   element: FEATURE_CARD,
                   data: {
-                    text: "Local files by default, Cloudinary with one setting. Every file remembers its driver, so switching providers never breaks existing assets.",
+                    text: "Local files by default, S3-compatible storage or Cloudinary with one setting. Every file remembers its driver, so switching providers never breaks existing assets.",
                     icon: "Cloud",
                     icon_size: "lg",
                     icon_opacity: "medium",
@@ -1576,9 +1576,7 @@ export default defineEntity({
                       data: {
                         value: `\`\`\`bash
 git clone https://github.com/alphabit-technology/loopar-framework.git my-project
-cd my-project
-bun install
-bun run start
+cd my-project && bun install
 \`\`\``,
                         label: "Step 1 panel code",
                       },
@@ -1627,8 +1625,8 @@ bun run start
                       element: MARKDOWN,
                       data: {
                         value: `\`\`\`bash
-# open http://localhost:8080
-# complete the setup wizard
+bun run start   # opens the terminal manager, starts the core
+# open http://dev.localhost → setup wizard
 \`\`\``,
                         label: "Step 2 panel code",
                       },
