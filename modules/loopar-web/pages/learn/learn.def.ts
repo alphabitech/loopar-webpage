@@ -41,7 +41,7 @@ Welcome to the Loopar tutorials. These hands-on guides will take you from zero t
 Before starting, make sure you have:
 
 - ✅ Loopar installed and running (\`bun install && bun run start\` — see [Getting Started](/getting-started))
-- ✅ Access to \`http://localhost:3000\`
+- ✅ Your dev site open at \`http://dev.localhost\` (press \`o\` in the TUI)
 - ✅ Completed the setup wizard
 - ✅ Logged into the Desk
 
@@ -88,8 +88,10 @@ An App in Loopar is a container for your modules and entities. Think of it as a 
 Navigate to:
 
 \`\`\`
-http://localhost:3000/desk
+http://dev.localhost/desk
 \`\`\`
+
+(Plain \`localhost\` doesn't work: the core picks the tenant by host name.)
 
 You should see the Desk interface with a sidebar menu.
 
@@ -117,13 +119,15 @@ Loopar created:
 \`\`\`
 /apps/
 └── task-manager/
-    ├── app.json              # App metadata
-    └── modules/
-        └── task-manager/     # Default module (same name as app)
+    ├── installer.json        # App manifest (rewritten as you save its documents)
+    ├── installer.ts          # Install/update logic (extends CoreInstaller)
+    ├── modules/
+    │   └── task-manager/     # Default module (same name as app)
+    └── public/               # Static assets
 \`\`\`
 
-- ✅ A new app directory
-- ✅ The app.json configuration file
+- ✅ A new app directory — ready to be its own git repository
+- ✅ The app manifest and its installer class
 - ✅ A default module with the same name
 
 ---
@@ -229,6 +233,13 @@ Now let's add fields to our Task. In the form designer:
    - **Options:** \`Low\\nMedium\\nHigh\\nUrgent\`
    - **Default:** \`Medium\`
 
+### Add a Completed Date field
+1. Drag **Date** into the form
+2. Configure:
+   - **Name:** \`completed_date\`
+   - **Label:** \`Completed\`
+   - **Write policy:** \`display_only\` (Tutorial 4 fills it from code)
+
 ---
 
 ## Step 3: Save the Entity
@@ -236,11 +247,12 @@ Now let's add fields to our Task. In the form designer:
 Click **Save**.
 
 Loopar now creates:
+- ✅ \`task.def.ts\` — the entity as code: every field you placed
 - ✅ Database table \`Task\`
 - ✅ HTTP actions (list, view, create, update, delete)
 - ✅ List view with filters
 - ✅ Form for create/edit
-- ✅ Model class (\`BaseDocument\`)
+- ✅ Model class (\`task.ts\`, a \`BaseDocument\` typed from the definition) and controller (\`task-controller.ts\`)
 
 ---
 
@@ -433,7 +445,7 @@ A landing page for our Task Manager app with:
 ## Step 5: Save and Preview
 
 1. Click **Save**
-2. Open a new tab: \`http://localhost:3000/task-manager-home\`
+2. Open a new tab: \`http://dev.localhost/task-manager-home\`
 3. See your landing page live!
 
 ---
@@ -508,11 +520,11 @@ Add more to your page:
 
 ## When You Need Custom Code
 
-The visual builder handles 80% of cases. For the rest:
+The visual builder handles 80% of cases. For the rest, every entity has three places for code — all TypeScript, run directly by Bun:
 
-- **Model (.js):** Business logic, hooks, helper methods (NOT URL accessible)
-- **Controller (-controller.js):** API actions (URL accessible via \`action*\` methods)
-- **Client (client/*.jsx):** Custom UI, interactions, real-time updates
+- **Model (\`task.ts\`):** Business logic, hooks, helper methods (NOT URL accessible)
+- **Controller (\`task-controller.ts\`):** API actions (URL accessible via \`action*\` methods)
+- **Client (\`client/task-form.tsx\`):** Custom UI, interactions, real-time updates
 
 ---
 
@@ -520,9 +532,9 @@ The visual builder handles 80% of cases. For the rest:
 
 | File | Purpose | URL Accessible |
 |------|---------|----------------|
-| \`task.js\` | Business logic, hooks, data methods | ❌ No |
-| \`task-controller.js\` | API endpoints | ✅ Yes (only \`action*\` / \`publicAction*\` methods) |
-| \`client/task-form.jsx\` | React UI component | — (client-side) |
+| \`task.ts\` | Business logic, hooks, data methods | ❌ No |
+| \`task-controller.ts\` | API endpoints | ✅ Yes (only \`action*\` / \`publicAction*\` methods) |
+| \`client/task-form.tsx\` | React UI component | — (client-side) |
 
 ---
 
@@ -530,31 +542,35 @@ The visual builder handles 80% of cases. For the rest:
 
 ### Step 1: Locate Your Entity Files
 
-Your Task entity files are at:
+When you saved the Task entity, the designer wrote its definition and the first version of its model and controller:
 
 \`\`\`
 /apps/task-manager/modules/task-manager/entities/task/
-├── task.json              # Field definitions (already exists)
-├── task.js                # Model - business logic (create this)
-├── task-controller.js     # Controller - API actions (create this)
+├── task.def.ts            # Definition — the fields you placed (written by the designer)
+├── task.ts                # Model — business logic (you fill it in)
+├── task-controller.ts     # Controller — API actions (you fill it in)
 └── client/
-    └── task-form.jsx      # Client-side React (create this)
+    └── task-form.tsx      # Client-side React (create this one)
 \`\`\`
+
+Don't edit \`task.def.ts\` for fields — keep using the designer, which rewrites it on every save. The model and controller are yours: the designer never overwrites them once they exist.
 
 ---
 
-### Step 2: Create the Model
+### Step 2: Fill In the Model
 
-Create \`task.js\` — this handles business logic and data:
+Open \`task.ts\`. The first lines are already there: they give the class the fields of \`task.def.ts\`, typed — \`this.status\` is \`"Open" | "In Progress" | "Completed" | "Cancelled"\`, and a typo in a field name is a type error. Add the logic below them:
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
+import type definition from "./task.def.ts";
+
+export default interface Task extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Task> {} }
+
+const today = () => new Date().toISOString().slice(0, 10);
 
 export default class Task extends BaseDocument {
-  constructor(props) {
-    super(props);
-  }
-
   // ═══════════════════════════════════════
   // HELPER METHODS (not URL accessible)
   // ═══════════════════════════════════════
@@ -565,12 +581,12 @@ export default class Task extends BaseDocument {
 
   isOverdue() {
     if (!this.due_date || this.status === "Completed") return false;
-    return new Date(this.due_date) < new Date();
+    return String(this.due_date).slice(0, 10) < today();
   }
 
   getDaysUntilDue() {
     if (!this.due_date) return null;
-    const diff = new Date(this.due_date) - new Date();
+    const diff = new Date(this.due_date).getTime() - Date.now();
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
 
@@ -579,20 +595,14 @@ export default class Task extends BaseDocument {
   // ═══════════════════════════════════════
 
   async validate() {
-    await super.validate();   // keep the metadata-driven validation
+    await super.validate();   // keep the element-driven validation (required, formats…)
 
     if (this.title && this.title.length < 3) {
       loopar.throw("Title must be at least 3 characters");
     }
 
-    if (this.__IS_NEW__ && this.due_date) {
-      const dueDate = new Date(this.due_date);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      if (dueDate < today) {
-        loopar.throw("Due date cannot be in the past");
-      }
+    if (this.__IS_NEW__ && this.due_date && String(this.due_date).slice(0, 10) < today()) {
+      loopar.throw("Due date cannot be in the past");
     }
 
     if (this.priority === "Urgent" && !this.due_date) {
@@ -609,13 +619,10 @@ export default class Task extends BaseDocument {
       this.status = "Open";
     }
 
-    // Auto-set completed_date when status changes to Completed
-    if (this.status === "Completed" && !this.completed_date) {
-      this.completed_date = new Date();
-    }
-
-    // Clear completed_date if reopened
-    if (this.status !== "Completed") {
+    // Set completed_date when the task is completed, clear it if reopened
+    if (this.status === "Completed") {
+      this.completed_date = this.completed_date || today();
+    } else {
       this.completed_date = null;
     }
   }
@@ -626,13 +633,15 @@ export default class Task extends BaseDocument {
 }
 \`\`\`
 
+> Rules that only check a value's shape (an email, a number, a date) don't go here: they come from the field's element and format.
+
 ---
 
-### Step 3: Create the Controller
+### Step 3: Fill In the Controller
 
-Create \`task-controller.js\` — only \`action*\` methods are URL accessible. The URL segment is the **literal method name without the prefix** (no kebab-case):
+Open \`task-controller.ts\`. Only \`action*\` methods are URL accessible. The URL segment is the **literal method name without the prefix** (no kebab-case):
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseController, loopar } from "loopar";
 
 export default class TaskController extends BaseController {
@@ -644,10 +653,9 @@ export default class TaskController extends BaseController {
 
   // POST /api/Task/markComplete
   async actionMarkComplete() {
-    const task = await loopar.getDocument("Task", this.data.name);
+    const task = await loopar.getDocument("Task", this.data.name);   // typed: Task
     task.status = "Completed";
-    task.completed_date = new Date();
-    await task.save();
+    await task.save();                                               // beforeSave fills completed_date
 
     return this.success(\`Task "\${task.title}" marked as complete\`);
   }
@@ -667,12 +675,7 @@ export default class TaskController extends BaseController {
     const inProgress = await loopar.db.count("Task", { status: "In Progress" });
     const completed = await loopar.db.count("Task", { status: "Completed" });
 
-    return {
-      open,
-      inProgress,
-      completed,
-      total: open + inProgress + completed
-    };
+    return { open, inProgress, completed, total: open + inProgress + completed };
   }
 
   // GET/POST /api/Task/overdue
@@ -682,13 +685,8 @@ export default class TaskController extends BaseController {
       ["name", "title", "status", "due_date"],
       { status: ["Open", "In Progress"] }   // bare array = IN
     );
-
-    const overdue = tasks.filter(t => {
-      if (!t.due_date) return false;
-      return new Date(t.due_date) < new Date();
-    });
-
-    return { overdue };
+    const today = new Date().toISOString().slice(0, 10);
+    return { overdue: tasks.filter((t) => t.due_date && String(t.due_date).slice(0, 10) < today) };
   }
 
   // ═══════════════════════════════════════
@@ -697,11 +695,7 @@ export default class TaskController extends BaseController {
   // ═══════════════════════════════════════
 
   formatTaskForResponse(task) {
-    return {
-      name: task.name,
-      title: task.title,
-      status: task.status
-    };
+    return { name: task.name, title: task.title, status: task.status };
   }
 }
 \`\`\`
@@ -710,10 +704,12 @@ export default class TaskController extends BaseController {
 
 ### Step 4: Test Your Custom Logic
 
-1. Restart your dev server (or wait for hot reload)
+1. Save the files — in development the core picks the changes up (no build step)
 2. Try creating a task with a 2-character title → Error!
 3. Try setting a past due date → Error!
 4. Create a task, then set status to Completed → \`completed_date\` auto-fills
+
+Optionally run \`bun run typecheck\`: it checks your model and view against the definition.
 
 ### Test Controller Actions
 
@@ -721,16 +717,16 @@ export default class TaskController extends BaseController {
 
 \`\`\`bash
 # 1. Login and save the cookies
-curl -c cookies.txt -X POST http://localhost:3000/auth/login \\
+curl -c cookies.txt -X POST http://dev.localhost/auth/login \\
   -d "email=admin@example.com&password=secret"
 
 # 2. Get stats
-curl -b cookies.txt http://localhost:3000/api/Task/stats
+curl -b cookies.txt http://dev.localhost/api/Task/stats
 
 # 3. Mark a task complete (POST needs the CSRF header)
 CSRF=$(grep csrf-token cookies.txt | awk '{print $7}')
 curl -b cookies.txt -H "x-csrf-token: $CSRF" \\
-  -X POST http://localhost:3000/api/Task/markComplete \\
+  -X POST http://dev.localhost/api/Task/markComplete \\
   -H "Content-Type: application/json" \\
   -d '{"name": "TASK-0001"}'
 \`\`\`
@@ -743,16 +739,17 @@ curl -b cookies.txt -H "x-csrf-token: $CSRF" \\
 
 ### Step 1: Create the React View
 
-Create \`client/task-form.jsx\` — a function component. The server already opened the \`form\` entry; your file adds behavior through hooks and paints the layout:
+Create \`client/task-form.tsx\` — a function component. The server already opened the \`form\` entry; your file adds behavior through hooks and paints the layout. Passing the definition to the hooks types the field names and values:
 
-\`\`\`jsx
-import { useActions } from "@loopar/document";
+\`\`\`tsx
+import { useActions, useFieldEvent } from "@loopar/document";
 import { useForm, useFormEvents, FormLayout } from "@loopar/form";
 import { Button } from "@cn/components/ui/button";
 import { loopar } from "loopar";
+import type definition from "../task.def.ts";
 
 export default function TaskForm() {
-  const { setValue, save } = useForm();
+  const { getValue, setValue, save } = useForm<typeof definition>();
 
   // ═══════════════════════════════════════
   // QUICK ACTIONS (buttons in the AppBar)
@@ -768,6 +765,15 @@ export default function TaskForm() {
         Mark urgent
       </Button>
     ),
+  });
+
+  // ═══════════════════════════════════════
+  // FIELD EVENTS
+  // ═══════════════════════════════════════
+  useFieldEvent<typeof definition>("priority", "change", () => {
+    if (getValue("priority") === "Urgent" && !getValue("due_date")) {
+      loopar.notify("Urgent tasks need a due date", "warning");
+    }
   });
 
   // ═══════════════════════════════════════
@@ -802,17 +808,19 @@ The default form fields keep rendering through \`<FormLayout />\` — your funct
 │                    SERVER-SIDE ARCHITECTURE                 │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
-│   task.js (MODEL)                                           │
+│   task.def.ts (DEFINITION) — the fields, typed for both ↓   │
+│                                                             │
+│   task.ts (MODEL)                                           │
 │   ├── getFullTitle()      ← Helper method (internal)        │
 │   ├── isOverdue()         ← Helper method (internal)        │
 │   ├── validate()          ← Lifecycle hook                  │
 │   ├── beforeSave()        ← Lifecycle hook                  │
 │   └── afterSave()         ← Lifecycle hook                  │
 │                                                             │
-│   task-controller.js (CONTROLLER)                           │
+│   task-controller.ts (CONTROLLER)                           │
 │   ├── actionMarkComplete()← POST /api/Task/markComplete     │
 │   ├── actionStats()       ← GET  /api/Task/stats            │
-│   └── formatTask()        ← Private helper (no URL access)  │
+│   └── formatTask…()       ← Private helper (no URL access)  │
 │                                                             │
 │   RULE: Only methods starting with 'action' are URL routes  │
 │                                                             │
@@ -823,10 +831,10 @@ The default form fields keep rendering through \`<FormLayout />\` — your funct
 
 ## What You Learned
 
-- **Model (.js):** Business logic, hooks, helper methods — NOT URL accessible
-- **Controller (-controller.js):** Only \`action*\` methods are URL accessible; URL = literal method name (\`actionMarkComplete\` → \`markComplete\`)
-- **Client (client/*.jsx):** Optional React function per entry (\`-form\`, \`-list\`, \`-view\`) built on hooks: \`useForm\`, \`useFormEvents\`, \`useActions\`, \`useHandlers\`
-- The controller calls model methods to get processed data
+- **Definition (\`.def.ts\`):** written by the designer; the model and the views take their field types from it
+- **Model (\`.ts\`):** Business logic, hooks, helper methods — NOT URL accessible
+- **Controller (\`-controller.ts\`):** Only \`action*\` methods are URL accessible; URL = literal method name (\`actionMarkComplete\` → \`markComplete\`)
+- **Client (\`client/*.tsx\`):** Optional React function per entry (\`-form\`, \`-list\`, \`-view\`) built on hooks: \`useForm<typeof definition>\`, \`useFormEvents\`, \`useFieldEvent\`, \`useActions\`, \`useHandlers\`
 
 ---
 
@@ -834,13 +842,16 @@ The default form fields keep rendering through \`<FormLayout />\` — your funct
 
 | Need | File | URL Accessible |
 |------|------|----------------|
-| Validation rules | Model \`.js\` | ❌ No |
-| Helper methods | Model \`.js\` | ❌ No |
-| Lifecycle hooks | Model \`.js\` | ❌ No |
-| API endpoints | Controller \`-controller.js\` | ✅ Only \`action*\` |
-| Custom UI | \`client/*.jsx\` | — |
+| Fields & layout | Definition \`.def.ts\` (designer) | — |
+| Validation rules | Model \`.ts\` | ❌ No |
+| Helper methods | Model \`.ts\` | ❌ No |
+| Lifecycle hooks | Model \`.ts\` | ❌ No |
+| API endpoints | Controller \`-controller.ts\` | ✅ Only \`action*\` |
+| Functions for other apps | \`.api.ts\` (\`loopar.api()\`) | ❌ No |
+| Custom UI | \`client/*.tsx\` | — |
 
-→ Continue to [Tutorial 5: Working with Data](#working-with-data)`,
+→ Continue to [Tutorial 5: Working with Data](#working-with-data)
+`,
           },
           imageProps: {},
           style: {},
@@ -892,23 +903,33 @@ We'll extend our Task Manager with:
 ## Step 2: Link Task to Project
 
 1. Open the **Task** entity for editing
-2. Add a new **Select** field pointing at the Project entity:
+2. Add a **Connection** field pointing at the Project entity:
    - **Name:** \`project\`
    - **Label:** \`Project\`
-   - **Options:** \`Project\`
+   - **Options:** \`Project\` (the entity it links to)
 
 3. Save the Task entity
 
-Now each task can belong to a project!
+Now each task can belong to a project! In \`task.def.ts\` the designer wrote it as:
+
+\`\`\`ts
+{ node: "task_project", element: CONNECTION, data: { name: "project", label: "Project", options: "Project" } }
+\`\`\`
+
+A connection is checked by the ORM: a task can't point to a project that doesn't exist, and a project with tasks can't be deleted.
 
 ---
 
-## Step 3: Create Project Model
+## Step 3: Fill In the Project Model
 
-Create \`project.js\` (in \`modules/task-manager/entities/project/\`) for project-specific logic:
+Open \`project.ts\` (in \`modules/task-manager/entities/project/\`, written by the designer) and add the project-specific logic:
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
+import type definition from "./project.def.ts";
+
+export default interface Project extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Project> {} }
 
 export default class Project extends BaseDocument {
 
@@ -942,7 +963,7 @@ export default class Project extends BaseDocument {
     await super.validate();
 
     if (this.start_date && this.end_date) {
-      if (new Date(this.end_date) < new Date(this.start_date)) {
+      if (String(this.end_date) < String(this.start_date)) {
         loopar.throw("End date must be after start date");
       }
     }
@@ -952,11 +973,11 @@ export default class Project extends BaseDocument {
 
 ---
 
-## Step 4: Create Project Controller
+## Step 4: Fill In the Project Controller
 
-Create \`project-controller.js\`:
+Open \`project-controller.ts\`:
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseController, loopar } from "loopar";
 
 export default class ProjectController extends BaseController {
@@ -970,7 +991,7 @@ export default class ProjectController extends BaseController {
     );
 
     // Order in JS (or use loopar.db.raw for SQL-level ordering)
-    tasks.sort((a, b) => new Date(a.due_date || 0) - new Date(b.due_date || 0));
+    tasks.sort((a, b) => String(a.due_date || "").localeCompare(String(b.due_date || "")));
 
     return {
       project: this.query.name,
@@ -980,7 +1001,7 @@ export default class ProjectController extends BaseController {
 
   // GET /api/Project/stats?name=PROJECT-001
   async actionStats() {
-    const project = await loopar.getDocument("Project", this.query.name);
+    const project = await loopar.getDocument("Project", this.query.name);   // typed: Project
 
     const tasks = await loopar.db.getAll(
       "Task",
@@ -988,8 +1009,8 @@ export default class ProjectController extends BaseController {
       { project: project.name }
     );
 
-    const byStatus = {};
-    const byPriority = {};
+    const byStatus: Record<string, number> = {};
+    const byPriority: Record<string, number> = {};
 
     tasks.forEach(task => {
       byStatus[task.status] = (byStatus[task.status] || 0) + 1;
@@ -1040,7 +1061,7 @@ export default class ProjectController extends BaseController {
 
 Common database operations:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar, Op } from "loopar";
 
 // ═══════════════════════════════════════
@@ -1109,7 +1130,8 @@ await task.delete();
 
 ## What You Learned
 
-- A **Select pointing at an entity** creates relationships between entities
+- A **Connection** field creates relationships between entities (checked by the ORM)
+- \`loopar.getDocument("Project", …)\` returns the \`Project\` model, typed from its definition
 - **Model** has helper methods (not URL accessible)
 - **Controller** has \`action*\` methods (URL accessible)
 - \`loopar.getDocument()\` fetches a single document with its model
@@ -1152,7 +1174,7 @@ await task.delete();
 
 | Field | Value |
 |-------|-------|
-| **Name** | \`contact-form\` |
+| **Name** | \`Contact Us\` |
 | **Module** | \`task-manager\` |
 | **Title** | \`Contact Us\` |
 
@@ -1168,27 +1190,27 @@ await task.delete();
 
 ## Step 2: Create the Form Controller
 
-Create \`contact-form-controller.js\` to handle submission:
+Saving the form wrote \`modules/task-manager/forms/contact-us/\` with \`contact-us.def.ts\`, \`contact-us.ts\` and \`contact-us-controller.ts\`. Open the controller to handle the submission:
 
-\`\`\`javascript
-import { BaseController } from "loopar";
+\`\`\`ts
+import { FormController } from "loopar";
 
-export default class ContactFormController extends BaseController {
+export default class ContactUsController extends FormController {
 
-  // POST /api/contact-form/submit
+  // POST /api/Contact Us/submit
   // publicAction* = works without login (this is a public contact form)
   async publicActionSubmit() {
     const { name, email, subject, message } = this.data;
 
-    // Validation
-    const errors = [];
+    // Rules beyond the field formats (the email format is already checked by its element)
+    const errors: string[] = [];
 
     if (!name || name.length < 2) {
       errors.push("Name must be at least 2 characters");
     }
 
-    if (!email || !this.isValidEmail(email)) {
-      errors.push("Please provide a valid email address");
+    if (!email) {
+      errors.push("Please provide an email address");
     }
 
     if (!subject || subject.length < 5) {
@@ -1216,12 +1238,6 @@ export default class ContactFormController extends BaseController {
   }
 
   // Private helper (no 'action'/'publicAction' prefix = not URL accessible)
-  isValidEmail(email) {
-    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
-    return emailRegex.test(email);
-  }
-
-  // Private helper
   async processContactForm(data) {
     console.log("Contact form received:", data);
     // Save to database, send email, etc.
@@ -1229,27 +1245,22 @@ export default class ContactFormController extends BaseController {
 }
 \`\`\`
 
+> For a **public** form that stores its submissions, the [Contact Form Builder](/website) is usually the better tool: real columns, anti-spam pipeline and notifications without writing a controller.
+
 ---
 
 ## Step 3: Entity-Level Validation
 
-For entity forms, add validation in the **Model** \`.js\` file:
+For entity forms, add validation in the **Model** (\`task.ts\`). Required fields, uniqueness and formats (email, numbers, dates) are already checked from the definition — \`validate()\` is for the entity's own rules:
 
-\`\`\`javascript
-// task.js (MODEL)
-import { BaseDocument, loopar } from "loopar";
-
+\`\`\`ts
+// task.ts (MODEL) — below the typing lines written by the designer
 export default class Task extends BaseDocument {
 
   async validate() {
-    await super.validate();   // keep the metadata-driven validation
+    await super.validate();   // required, unique, formats… from the definition
 
-    const errors = [];
-
-    // Required
-    if (!this.title) {
-      errors.push("Title is required");
-    }
+    const errors: string[] = [];
 
     // Length
     if (this.title && this.title.length < 3) {
@@ -1272,18 +1283,20 @@ export default class Task extends BaseDocument {
 
 ## Validation Patterns
 
-| Pattern | Model (.js) | Controller (-controller.js) |
-|---------|-------------|-----------------------------|
-| Entity validation | ✅ \`validate()\` hook | — |
-| Form validation | — | ✅ In \`action*\` method |
-| Business rules | ✅ Always | — |
-| API input validation | — | ✅ Always |
+| Pattern | Definition (\`.def.ts\`) | Model (\`.ts\`) | Controller (\`-controller.ts\`) |
+|---------|-------------|-------------|-----------------------------|
+| Required / unique / format | ✅ Element properties | — | — |
+| Entity validation | — | ✅ \`validate()\` hook | — |
+| Form validation | — | — | ✅ In \`action*\` method |
+| Business rules | — | ✅ Always | — |
+| API input validation | — | — | ✅ Always |
 
 ---
 
 ## What You Learned
 
 - Standalone forms use **Form Builder** + controller
+- Shape checks (required, email, number…) come from the elements and their formats
 - Entity validation goes in the Model's \`validate()\` method
 - Form validation goes in the Controller's \`action*\` method
 - Only \`action*\` methods in controllers are URL accessible
@@ -1336,7 +1349,7 @@ Loopar creates \`sites/acme-corp/\` with its \`config.json\`. No process is star
 ## Step 2: Run the Install Wizard
 
 1. Click **Open** on \`acme-corp\` (or \`o\` in the TUI)
-2. You land on \`http://acme-corp.localhost:3000\` with the tenant's install wizard:
+2. You land on \`http://acme-corp.localhost\` with the tenant's install wizard:
    - **Database** — SQLite for testing, or a MySQL/PostgreSQL server
    - **Organization** — \`Acme Corp\`
    - **Administrator** — email and password
@@ -1356,9 +1369,11 @@ The app is now installed on this tenant with all its modules, entities and pages
 
 ## Step 4: Build for Production
 
-On the server (with the code pulled):
+Your app is its own git repository (\`apps/task-manager\` is ignored by the framework's repo). On the server, bring the framework and the app:
 
 \`\`\`bash
+git pull                                              # the framework
+git clone <your-repo>/task-manager.git apps/task-manager   # the app (git pull later)
 bun run build
 bun run prod        # switches the whole core to production
 \`\`\`
@@ -1410,10 +1425,11 @@ You now know how to:
 
 \`\`\`
 /entity-name/
-├── entity-name.json        # Field definitions
-├── entity-name.js          # MODEL: hooks, helpers (not URL accessible)
-├── entity-name-controller.js # CONTROLLER: action* methods (URL accessible)
-└── client/entity-name-form.jsx # CLIENT: React view
+├── entity-name.def.ts          # DEFINITION: fields & layout (written by the designer)
+├── entity-name.ts              # MODEL: hooks, helpers (not URL accessible)
+├── entity-name-controller.ts   # CONTROLLER: action* methods (URL accessible)
+├── entity-name.api.ts          # API: functions for other apps (optional)
+└── client/entity-name-form.tsx # CLIENT: React view (optional)
 \`\`\`
 
 ## Next Steps

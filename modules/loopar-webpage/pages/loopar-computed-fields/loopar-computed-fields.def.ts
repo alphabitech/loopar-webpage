@@ -180,7 +180,7 @@ The formula is evaluated over the row: the record's own fields and [references](
 
 When the value needs queries or business rules, the model computes it with a **static** method named \`get\` + the field in CamelCase: \`hours_logged\` → \`getHoursLogged\`.
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseDocument, loopar } from 'loopar';
 
 export default class Project extends BaseDocument {
@@ -202,7 +202,7 @@ export default class Project extends BaseDocument {
 
 **\`self\`** is the document when the getter runs for its form, and \`undefined\` for lists. With \`self\` the getter may answer the record's value directly:
 
-\`\`\`javascript
+\`\`\`ts
 static async getHoursLogged(rows, self) {
   if (self) return await hoursOf(self.name);   // the record's value
   return await hoursByProject(rows);           // { name: value } for lists

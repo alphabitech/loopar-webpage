@@ -144,7 +144,7 @@ Set the entity's **Default List View** to open on the board.
 
 Conditions and side effects of a transition live in the entity's model.
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
 
 export default class Request extends BaseDocument {
@@ -171,7 +171,7 @@ Order of a transition: role and state check → required fields → \`beforeTran
 
 ### Running transitions from code
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar, applyTransition } from "loopar";
 
 const doc = await loopar.getDocument("Request", "REQ-0007");

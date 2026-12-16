@@ -27,8 +27,8 @@ export default defineEntity({
 
 Apps declare recurring work — reminders, cleanups, syncs, nightly reports — in one file, and the core runs it for every tenant that has the app installed.
 
-\`\`\`javascript
-// apps/<app>/jobs.js
+\`\`\`ts
+// apps/<app>/jobs.ts
 export default [
   {
     name: "document-expiry",
@@ -85,7 +85,7 @@ Each tenant job gets a **Scheduled Job** record (\`<app>.<name>\`), created auto
 | Field | Description |
 |-------|-------------|
 | **Enabled** | Switch a job off for this tenant |
-| **Schedule** | Readable schedule ("daily at 06:00") — change it in \`jobs.js\`; the next run is recomputed |
+| **Schedule** | Readable schedule ("daily at 06:00") — change it in \`jobs.ts\`; the next run is recomputed |
 | **Next run** / **Last run** | When |
 | **Status** | Success, Failed or Running |
 | **Duration (ms)** / **Result** | Of the last run |

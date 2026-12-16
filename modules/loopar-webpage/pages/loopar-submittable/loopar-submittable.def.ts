@@ -113,7 +113,7 @@ The copy stores where it came from in \`__amended_from__\`. Edit it, then submit
 
 ### From code
 
-\`\`\`js
+\`\`\`ts
 const order = await loopar.getDocument("Order", "ORD-0012");
 await order.submit();                 // Draft → Submitted (saves pending changes first)
 await order.cancel();                 // Submitted → Cancelled
@@ -137,7 +137,7 @@ It is authorized by the **\`lifecycle\`** permission of the entity (grant it per
 
 An entity whose model already has its own buttons for a step (an invoice's **Issue** submits it, its **Cancel** voids it) lists the core actions it still wants in \`static lifecycleActions\`; the others are not offered in the desk and the endpoint refuses them:
 
-\`\`\`js
+\`\`\`ts
 export default class Invoice extends BaseDocument {
   static lifecycleActions = ["Amend"];   // Issue / Cancel are the model's own
 
@@ -183,7 +183,7 @@ A workflow method may also make a new version without cancelling: a contract in 
 
 Records that existed before the flag are Drafts. An app update brings them in line from the status they already kept, and reshapes the workflow it shipped earlier (the installer never overwrites existing records):
 
-\`\`\`js
+\`\`\`ts
 import { syncLifecycleStatus, shapeWorkflow } from "loopar";
 
 await syncLifecycleStatus("Order", { draft: ["Draft"], cancelled: ["Void"] }); // every other status → Submitted
@@ -212,7 +212,7 @@ The model can take part in each step. All of them run inside the step's transact
 
 While a step runs, \`this.__LIFECYCLE__\` names it (\`"Submit"\`, \`"Cancel"\` or \`"Amend"\`): a \`beforeSave\` that refuses edits of a locked record can let the step's own save through.
 
-\`\`\`js
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
 
 export default class Order extends BaseDocument {

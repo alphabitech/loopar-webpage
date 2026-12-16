@@ -39,9 +39,9 @@ Keeping customers out of the framework means each tenant installs the business m
             name: "crm-helpers",
             value: `## Portal Provider
 
-An app provides the portal identity with \`apps/<app>/portal.js\`:
+An app provides the portal identity with \`apps/<app>/portal.ts\`:
 
-\`\`\`javascript
+\`\`\`ts
 export default {
   field: "customer",               // column that links a record to its account
   subjectEntity: "Customer",       // the account itself (matched by name)
@@ -60,7 +60,7 @@ The framework uses the first installed app (alphabetically) that ships one. With
 
 Server code reads the identity, in any app:
 
-\`\`\`javascript
+\`\`\`ts
 import { portalIdentity, requirePortalIdentity } from "loopar";
 
 const { user, contact, subjects } = await portalIdentity();   // subjects: [] when not linked
@@ -81,7 +81,7 @@ const identity = await requirePortalIdentity();               // 401 / 403 other
 
 Records an app exposes to the portal carry the provider's link field (e.g. \`customer\`). Give the portal role a grant with scope **\`portal\`**: lists are filtered and single records checked against the user's accounts. An installer can declare it:
 
-\`\`\`javascript
+\`\`\`ts
 static roles = [{
   name: "Web User",
   grants: ["Invoice", "Order"].flatMap((document) =>
@@ -103,7 +103,7 @@ A controller whose records link the account through another column sets \`static
 
 A controller can add row buttons for portal users. The action must be granted to the role too:
 
-\`\`\`javascript
+\`\`\`ts
 static portalActions = [
   { action: "approvalLink", label: "Review & approve", when: { status: "Sent" }, primary: true },
 ];
@@ -111,8 +111,9 @@ static portalActions = [
 
 Customers don't need a password. A **sign-in link** opens the session of a Web user and lands on a page:
 
-\`\`\`javascript
-import { signInLink } from "../../loopar/modules/auth/controllers/auth/sign-in-link.js";
+\`\`\`ts
+// apps/<app>/modules/<module>/portal-invite.ts
+import { signInLink } from "../../../loopar/modules/auth/controllers/auth/sign-in-link.ts";
 
 const url = await signInLink(user, { landing: "/portal/Invoice/print?name=INV-…", ttl: "30d" });
 // → https://<host>/auth/link?token=…

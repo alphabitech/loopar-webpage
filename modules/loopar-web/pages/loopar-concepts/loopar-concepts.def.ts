@@ -87,61 +87,89 @@ When you define an Entity, Loopar automatically generates:
 
 | Generated | Description |
 |-----------|-------------|
-| **Database Table** | With proper schema and automatic migrations |
-| **Model Class** | \`BaseDocument\` subclass with hooks & validations |
-| **HTTP Actions** | list, view, create, update, delete... under \`/api\` and \`/desk\` |
-| **React Form** | With all field types rendered |
-| **List View** | With search, filters, and pagination |
+| **Definition** | \`<entity>.def.ts\` — the entity as code: its metadata and its elements |
+| **Database Table** | With proper schema, kept in sync with the definition on every tenant |
+| **Model Class** | \`BaseDocument\` subclass, typed from the definition, with hooks & validations |
 | **Controller** | \`BaseController\` subclass dispatching the actions |
+| **HTTP Actions** | list, view, create, update, delete... under \`/api\` and \`/desk\` |
+| **Form & List** | React form with every field rendered, list and grid views with search, filters and pagination |
 
 ---
 
 ## Entity Structure
 
-An entity lives inside a module and can carry up to four kinds of files — only the \`.json\` is required:
+An entity lives inside a module. The designer writes the definition and the first version of the model and controller; you only add the client view when the form needs custom logic:
 
 \`\`\`
 /modules/[module]/entities/[entity-name]/
-├── entity-name.json           # Metadata & visual structure (required)
-├── entity-name.js             # Model — server-side business logic
-├── entity-name-controller.js  # Controller — HTTP actions
-└── client/                    # Client-side React views
-    ├── entity-name-form.jsx
-    ├── entity-name-list.jsx
-    └── entity-name-view.jsx
+├── entity-name.def.ts         # Definition — elements & metadata (written by the designer)
+├── entity-name.ts             # Model — server-side business logic
+├── entity-name-controller.ts  # Controller — HTTP actions (not for child entities)
+├── entity-name.api.ts         # Optional — functions other apps call (loopar.api)
+└── client/                    # Optional — React views
+    ├── entity-name-form.tsx
+    ├── entity-name-list.tsx
+    └── entity-name-view.tsx
 \`\`\`
 
-### The JSON File (Required)
+All the code is TypeScript and Bun runs it directly — nothing is compiled.
 
-You normally never write it by hand — the visual designer maintains it. Fields are **elements** inside \`doc_structure\`, mixed freely with layout elements:
+### The Definition (\`.def.ts\`)
 
-\`\`\`json
-{
-  "name": "Customer",
-  "module": "crm",
-  "is_single": 0,
-  "doc_structure": "[
-    { \\"element\\": \\"input\\",  \\"data\\": { \\"name\\": \\"customer_name\\", \\"label\\": \\"Name\\", \\"required\\": 1 } },
-    { \\"element\\": \\"input\\",  \\"data\\": { \\"name\\": \\"email\\", \\"format\\": \\"email\\", \\"unique\\": 1 } },
-    { \\"element\\": \\"select\\", \\"data\\": { \\"name\\": \\"status\\", \\"options\\": \\"Lead\\nActive\\nInactive\\" } },
-    { \\"element\\": \\"switch\\", \\"data\\": { \\"name\\": \\"vip\\" } }
-  ]"
-}
+The entity's **only source**: there is no JSON and no copy that rules over it. You normally never write it by hand — the visual designer writes it every time you save the entity. It is pure data and imports nothing: \`defineEntity\` and the element constants (\`INPUT\`, \`SELECT\`, \`ROW\`…) are globals.
+
+\`\`\`ts
+// customer.def.ts — written by the Loopar designer
+export default defineEntity({
+  name: "Customer",
+  module: "crm",
+  is_single: 0,
+  naming_series: "CUS-.####",
+  doc_structure: [
+    {
+      node: "c_name",
+      element: INPUT,
+      data: { name: "customer_name", label: "Name", required: 1, in_list_view: 1 },
+    },
+    {
+      node: "c_email",
+      element: INPUT,
+      data: { name: "email", label: "Email", format: "email", unique: 1 },
+    },
+    {
+      node: "c_status",
+      element: SELECT,
+      data: { name: "status", label: "Status", options: "Lead\\nActive\\nInactive" },
+    },
+    {
+      node: "c_credit",
+      element: INPUT,
+      data: { name: "credit_limit", label: "Credit Limit", format: "currency" },
+    },
+    { node: "c_vip", element: SWITCH, data: { name: "vip", label: "VIP" } },
+  ],
+});
 \`\`\`
 
-Every **form element** (\`input\`, \`select\`, \`switch\`, \`currency\`, \`date\`, \`textarea\`, ...) becomes a database column; **layout and design elements** (\`row\`, \`col\`, \`panel\`, \`heading\`, ...) only shape the UI.
+Every **form element** (\`input\`, \`select\`, \`connection\`, \`switch\`, \`date\`, \`textarea\`, \`form_table\`...) becomes a database column; **layout and design elements** (\`row\`, \`col\`, \`panel\`, \`heading\`, ...) only shape the UI. An \`input\`'s \`format\` (\`email\`, \`int\`, \`decimal\`, \`currency\`, \`percent\`…) sets its column, its validation and how it prints.
 
-### The Model File (Optional)
+Loopar reads the file at runtime and re-reads it when it changes. In development, each tenant applies a changed definition (table, entity record, refs) the first time it uses the entity — editing the file by hand is safe. In production (source lock on) the change reaches a tenant when the app is installed or updated.
 
-\`entity-name.js\` — server-side business logic and lifecycle hooks:
+### The Model (\`.ts\`)
 
-\`\`\`javascript
+Server-side business logic and lifecycle hooks. Its first lines are the same in every model — the designer writes them: they give the class the entity's **fields, typed from the definition**, and register it under the entity's name.
+
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
+import type definition from "./customer.def.ts";
+
+export default interface Customer extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Customer> {} }
 
 export default class Customer extends BaseDocument {
   async beforeSave() {
     if (this.__IS_NEW__) {
-      this.status = this.status || "Lead";
+      this.status = this.status || "Lead";   // "Lead" | "Active" | "Inactive"
     }
   }
 
@@ -150,38 +178,67 @@ export default class Customer extends BaseDocument {
   }
 
   async validate() {
-    await super.validate();
-    if (!this.email.includes("@")) {
-      loopar.throw("Invalid email format");
-    }
+    await super.validate();   // keep the element-driven validation (email format, required, unique…)
+    if (Number(this.credit_limit) < 0) loopar.throw("Credit limit cannot be negative");
   }
+
+  async sendWelcomeEmail() { /* ... */ }
 }
 \`\`\`
 
-### The Controller File (Optional)
+Because of that registration, \`await loopar.getDocument("Customer", "CUS-0001")\` returns a \`Customer\`, with its fields and methods typed. Field validation (an email, an integer, a currency) belongs to the element formats, not to the model: write a rule in \`validate()\` only when it is specific to the entity.
 
-\`entity-name-controller.js\` — HTTP actions:
+A property that is not a field is declared in the class with \`declare\` (\`declare __ACTOR__?: string;\`), never as a plain class field — a plain field would reset what the base constructor set.
 
-\`\`\`javascript
+### The Controller (\`-controller.ts\`)
+
+HTTP actions. Only methods named \`action*\` (or \`publicAction*\`, without login) are reachable by URL:
+
+\`\`\`ts
 import { BaseController, loopar } from "loopar";
 
 export default class CustomerController extends BaseController {
   // GET/POST /api/Customer/stats
   async actionStats() {
-    return { total: await loopar.db.count("Customer") };
+    return { total: await loopar.db.count("Customer", {}) };
   }
 }
 \`\`\`
 
-### The Client Files (Optional)
+Child entities (rows of a \`form_table\`) have no controller: they are only reached through their parent.
 
-\`client/entity-name-form.jsx\` — a React function that customizes the view. The file is optional: without it the entry renders its default layout.
+### The API File (\`.api.ts\`, optional)
 
-\`\`\`jsx
-import { useFormEvents, FormLayout } from "@loopar/form";
+What the entity offers **to other apps**: plain exported functions that work without a record. Another app reaches them by entity name, without knowing which app or module holds it:
+
+\`\`\`ts
+// customer.api.ts
+export async function createCustomer(data) { /* ... */ }
+
+// in any other app
+const { createCustomer } = await loopar.api("Customer");
+\`\`\`
+
+Only entities of apps installed in the workspace answer. A record's own behaviour stays on its model (\`getDocument()\`).
+
+### The Client Views (\`client/*.tsx\`, optional)
+
+A React function that customizes the view. Without it the entry renders its default layout. Given the definition, field names and values are type-checked:
+
+\`\`\`tsx
+import { useForm, useFormEvents, FormLayout } from "@loopar/form";
+import { useFieldEvent } from "@loopar/document";
+import { loopar } from "loopar";
+import type definition from "../customer.def.ts";
 
 export default function CustomerForm() {
+  const { getValue, setValue } = useForm<typeof definition>();
+
+  useFieldEvent<typeof definition>("vip", "change", () => {
+    if (getValue("vip")) setValue("status", "Active");
+  });
   useFormEvents({ afterSave: (r) => loopar.notify(\`Saved \${r.name}\`) });
+
   return <FormLayout />;
 }
 \`\`\`
@@ -206,7 +263,7 @@ By default a record's \`name\` is what the user types. Set **Naming series** on 
 | \`CLI-.####\` | \`CLI-0001\`, \`CLI-0002\` … |
 | \`INV-.YYYY.-.#####\` | \`INV-2026-00001\` — the counter restarts every year |
 
-Parts are separated by dots: \`#…\` is the counter (its length is the zero padding, exactly one per pattern), \`YYYY\`, \`YY\`, \`MM\` and \`DD\` insert the date, anything else is literal text. Each distinct prefix keeps its own counter in the **Naming Series** entity, so date parts give periodic resets for free. A series added to an entity that already has records continues after the highest name in use.
+Parts are separated by dots: \`#…\` is the counter (its length is the zero padding, exactly one per pattern), \`YYYY\`, \`YY\`, \`MM\` and \`DD\` insert the date, anything else is literal text. Each distinct prefix keeps its own counter in the **Naming Series** entity, so date parts give periodic resets for free. A series added to an entity that already has records continues after the highest name in use. The number is taken only after validation passes, so a rejected save doesn't burn one.
 
 ---
 
@@ -218,7 +275,7 @@ Every document entity gets a **List** and a **Grid** view (\`Default List View\`
 
 ## Renaming an Entity
 
-Entity names are unique per tenant and are the identity everywhere: folder, files, table and every stored reference. **Rename** (in the entity's form) moves all of them together — the folder and files, class names, references in every app's JSON, the table and every column that stores the entity name. The database part is recorded in \`apps/<app>/renames.json\` and replayed on every tenant when the app is updated. Names written in your own code (\`getDocument("Old")\`) are reported for you to review, never rewritten.
+Entity names are unique per tenant and are the identity everywhere: folder, files, table and every stored reference. **Rename** (in the entity's form) moves all of them together — the folder and files, class names, references in every app's definitions, the table and every column that stores the entity name. The database part is recorded in \`apps/<app>/renames.json\` and replayed on every tenant when the app is updated. Names written in your own code (\`getDocument("Old")\`) are reported for you to review, never rewritten.
 
 ---
 
@@ -232,7 +289,8 @@ Entity names are unique per tenant and are the identity everywhere: folder, file
 **Single** entities store only one record:
 - System Settings, Company Info, App Config
 - No list view, direct access to the form
-- Perfect for configuration data`,
+- Perfect for configuration data
+`,
           },
         },
         {
@@ -272,10 +330,11 @@ Creates complete web pages: homepages, landing pages, blogs, documentation.
 | **Use Cases** | Homepage, About, Contact, Blog posts |
 
 \`\`\`
-/pages/homepage/
-├── homepage.json       # Page structure & components
-├── homepage.js         # Page controller (optional)
-└── homepage.jsx        # Custom React component (optional)
+/modules/[module]/pages/homepage/
+├── homepage.def.ts             # Page structure & components (written by the designer)
+├── homepage.ts                 # Model (BaseDocument)
+├── homepage-controller.ts      # Controller (PageController)
+└── client/homepage-page.tsx    # Custom React view (optional)
 \`\`\`
 
 ---
@@ -307,9 +366,11 @@ Creates forms for data collection without requiring a full entity.
 | **Use Cases** | Login, registration, contact forms |
 
 \`\`\`
-/forms/login-form/
-├── login-form.json     # Form fields & layout
-└── login-form.js       # Form submission handler
+/modules/[module]/forms/login-form/
+├── login-form.def.ts               # Form fields & layout
+├── login-form.ts                   # Model
+├── login-form-controller.ts        # Submission handler (FormController)
+└── client/login-form-form.tsx      # Custom React view (optional)
 \`\`\`
 
 ---
@@ -325,8 +386,8 @@ Creates server-side controllers for custom actions without a model.
 | **Components** | N/A (server-side only) |
 | **Use Cases** | Auth endpoints, webhooks, integrations |
 
-\`\`\`javascript
-// login-controller.js
+\`\`\`ts
+// controllers/login/login-controller.ts
 import { BaseController } from "loopar";
 
 export default class LoginController extends BaseController {
@@ -400,48 +461,84 @@ Think of an App as an independent program within Loopar:
 \`\`\`
 /apps/
 └── my-crm/                          # App directory
-    ├── installer.json               # App manifest: metadata + documents to seed
-    ├── installer.js                 # Install/update logic (extends CoreInstaller)
+    ├── installer.json               # App manifest: metadata + documents to install
+    ├── installer.ts                 # Install/update logic (extends CoreInstaller)
+    ├── migrations/                  # Optional — data migrations (NNNN-<slug>.ts)
+    ├── jobs.ts                      # Optional — scheduled jobs
     ├── modules/                     # App modules
     │   ├── contacts/                # Module: Contacts
     │   │   └── entities/
     │   │       ├── customer/        # Entity: Customer
-    │   │       │   ├── customer.json
-    │   │       │   ├── customer.js
-    │   │       │   ├── customer-controller.js
-    │   │       │   └── client/*.jsx
+    │   │       │   ├── customer.def.ts
+    │   │       │   ├── customer.ts
+    │   │       │   ├── customer-controller.ts
+    │   │       │   └── client/*.tsx
     │   │       └── lead/
-    │   │           └── lead.json
+    │   │           ├── lead.def.ts
+    │   │           └── lead.ts
     │   └── sales/                   # Module: Sales
     │       ├── entities/...
     │       └── pages/...            # Page Builder pages
+    ├── test/                        # The app's tests (they travel with it)
     └── public/                      # Static assets
-        ├── images/
-        └── styles/
+
+Other files the framework looks for by convention, all optional: \`portal.ts\` ([Portal](/crm)), \`badges.ts\`, \`clear-data.ts\`, \`hr.ts\`… Every app under \`apps/\` (except \`loopar\`) is its own git repository.
 \`\`\`
 
 ---
 
 ## App Manifest (installer.json)
 
-Declares the app's identity and every document it installs — entities, modules, pages — with a \`__root__\` pointing at its file:
+Declares the app's identity and every document it installs. Documents are keyed \`"<Entity>:<name>"\`: an entity, page or builder points at its folder with \`__root__\` (its definition lives there); records are stored inline; \`__app__\` marks a document that belongs to another app:
 
 \`\`\`json
 {
-  "App": {
-    "name": "my-crm",
-    "version": "1.0.0",
-    "description": "Customer relationship management app",
-    "autor": "you@example.com"
-  },
-  "documents": [
-    { "entity": "Module", "name": "contacts", "app_name": "my-crm" },
-    { "entity": "Entity", "name": "Customer", "__root__": "modules/contacts/entities/customer" }
-  ]
+  "App": { "name": "my-crm", "version": "1.0.0" },
+  "documents": {
+    "App:my-crm": {
+      "name": "my-crm",
+      "description": "Customer relationship management app",
+      "version": "1.0.0",
+      "requires": "erp",
+      "has_website": 0
+    },
+    "Module:contacts": { "name": "contacts", "app_name": "my-crm", "icon": "Users", "in_sidebar": 1 },
+    "Entity:Customer": { "__root__": "/apps/my-crm/modules/contacts/entities/customer" },
+    "Entity:Module": { "__app__": "loopar" }
+  }
 }
 \`\`\`
 
-The version bumps automatically when you save documents through the UI. **If you edit an entity's \`.json\` by hand, bump the app version in \`installer.json\` yourself** — otherwise the schema migration is skipped on update.
+\`requires\` lists (comma-separated) the apps that must be installed before this one. The version bumps automatically when you save documents through the Desk. Definitions edited by hand need no bump in development — each tenant applies them the first time it uses the entity; bump the version when you ship, so production tenants pick the change up on **Update**.
+
+### Install logic (\`installer.ts\`)
+
+\`\`\`ts
+import { CoreInstaller } from "loopar";
+
+export default class Installer extends CoreInstaller {
+  static roles = [/* extra roles and their grants — see Permissions */];
+
+  async install(reinstall = false) {
+    const result = await super.install(reinstall);
+    // idempotent setup: default records, settings…
+    return result;
+  }
+}
+\`\`\`
+
+### Data migrations
+
+The tables follow the definitions by themselves. What a definition can't say — a renamed field whose values must move, data to reshape — goes in a migration, \`apps/<app>/migrations/NNNN-<slug>.ts\`:
+
+\`\`\`ts
+export const description = "Customer: phone → phone_number";
+export async function up({ loopar, db, knex, migrate, log }) {
+  await migrate.renameColumn("Customer", "phone", "phone_number");
+}
+\`\`\`
+
+On an app update the migrations a tenant hasn't run yet run in order, after the tables are updated, each in its own transaction. A fresh install records them as applied without running them. There is no \`down\`: the way back is the snapshot taken before the update, and a shipped migration is never edited. The designer writes one by itself when you rename a field.
 
 ---
 
@@ -521,18 +618,20 @@ A Module is like a folder that contains related functionality:
 
 \`\`\`
 /apps/my-app/modules/
-├── core/                    # Core functionality
-│   ├── user/
-│   ├── role/
-│   └── settings/
 ├── sales/                   # Sales module
-│   ├── customer/
-│   ├── quote/
-│   └── invoice/
+│   ├── entities/
+│   │   ├── customer/        # customer.def.ts, customer.ts, …
+│   │   ├── quote/
+│   │   └── invoice/
+│   ├── pages/               # Page Builder pages
+│   ├── forms/               # Form Builder forms
+│   ├── desk-pages/          # Desk pages (app home, dashboards)
+│   └── print-formats/       # Print formats
 └── inventory/               # Inventory module
-    ├── product/
-    ├── warehouse/
-    └── stock-entry/
+    └── entities/
+        ├── product/
+        ├── warehouse/
+        └── stock-entry/
 \`\`\`
 
 ---
@@ -589,37 +688,53 @@ Modules you can't reach (no permission on any of their entities) are hidden.
             name: "md_fields",
             value: `# Fields & Components
 
-In Loopar, fields and UI components are the same thing: **elements**. Form elements store data; layout and design elements shape the page.
+In Loopar, fields and UI components are the same thing: **elements**. Form elements store data; layout and design elements shape the page. The full catalogue, with every property, is on the [Components](/components) page.
 
 ---
 
 ## Form Elements (stored in the database)
 
-| Element | Description | Default Column |
-|---------|-------------|----------------|
-| \`input\` | Single line text (set \`format\` for email, int, decimal...) | VARCHAR(255) |
-| \`textarea\` | Multi-line text | LONGTEXT |
-| \`integer\` | Integer number | INTEGER |
-| \`decimal\` | Decimal number | DECIMAL (default 10,2) |
-| \`currency\` | Money values | DECIMAL (default 18,4; \`precision\`/\`scale\` configurable) |
-| \`date\` | Date only | DATE |
-| \`date_time\` | Date and time | TIMESTAMP |
-| \`time\` | Time only | TIME |
-| \`checkbox\` / \`switch\` | Boolean (yes/no) | INTEGER (0/1) |
-| \`select\` | Dropdown — a fixed list of options | TEXT |
-| \`connection\` | Reference to a record of another entity | TEXT |
-| \`form_table\` | Child table (one-to-many) | — (child rows) |
-| \`password\` | Hashed password | TEXT |
-| \`color_picker\` | Color picker | TEXT |
-| \`image_input\` / \`file_input\` | Uploads (managed by File Manager) | LONGTEXT (ref) |
-| \`markdown_input\` | Markdown editor | TEXT |
-| \`radio_group\` | One choice among options | TEXT |
-| \`icon_input\` | Icon picker | TEXT |
-| \`designer\` | Nested visual structure | LONGTEXT |
-| \`metadata\` | JSON data | JSON |
-| \`id\` | Auto-increment primary key | INCREMENTS |
+Each form element has a default **format**; the format decides the column, the input, the validation and how the value prints.
 
-\`input\` accepts a \`format\` in its data (\`data\`, \`email\`, \`password\`, \`text\`, \`int\`, \`float\`, \`decimal\`, \`currency\`, \`date\`, \`datetime\`, \`uuid\`...) that controls both validation and the column type.
+| Element | Description | Default format → column |
+|---------|-------------|-------------------------|
+| \`input\` | One value; its \`format\` says which kind (below) | \`data\` → VARCHAR(255) |
+| \`textarea\` | Multi-line text | \`longtext\` → LONGTEXT |
+| \`date\` / \`date_time\` / \`time\` | Date, date and time, time | \`date\` / \`datetime\` / \`time\` |
+| \`checkbox\` / \`switch\` | Yes/no | \`int\` (0/1) |
+| \`select\` / \`radio_group\` | One of a fixed list of options (newline-separated) | \`text\` |
+| \`connection\` | Reference to a record of another entity (\`options\` = entity name) | \`data\` |
+| \`form_table\` | Child table (one-to-many) | — (child rows) |
+| \`password\` | Hashed secret | \`text\` |
+| \`markdown_input\` | Markdown editor | \`text\` |
+| \`file_input\` / \`image_input\` | Uploads (managed by File Manager) | \`longtext\` (refs) |
+| \`color_picker\` / \`icon_input\` | Color, Lucide icon | \`text\` |
+| \`range\` / \`rating\` | Slider, stars | \`decimal\` / \`int\` |
+| \`designer\` | Nested visual structure | \`longtext\` |
+| \`metadata\` | JSON data | \`json\` |
+| \`id\` | Auto-increment primary key | \`increments\` |
+
+### Formats of an \`input\`
+
+There is one \`input\` element; numbers, money and the like are formats of it, not elements of their own:
+
+| \`format\` | Column | Checks |
+|----------|--------|--------|
+| \`data\` (default) | VARCHAR(255) | — |
+| \`email\` / \`phone\` / \`url\` | VARCHAR | Email, phone, URL |
+| \`text\` / \`mediumtext\` / \`longtext\` | TEXT | — |
+| \`int\` / \`long_int\` | INTEGER / BIGINT | Whole number |
+| \`float\` / \`double\` | FLOAT / DOUBLE | Number |
+| \`decimal\` | DECIMAL(10,2) | Number (\`precision\`/\`scale\` configurable) |
+| \`currency\` | DECIMAL(18,4) | Number, printed as money |
+| \`percent\` | DECIMAL(7,4) | Number, printed as % |
+| \`date\` / \`datetime\` / \`time\` | DATE / TIMESTAMP / TIME | Valid date/time |
+| \`uuid\` | UUID / CHAR(36) | UUID |
+| \`json\` / \`jsonb\` | JSON / JSONB | — |
+
+Only \`format\` sets the column — there is no separate \`type\`. A new element is added when the **interface** changes; a new format when the **stored value** changes (\`registerColumnFormat(name, def)\`).
+
+In TypeScript, a field's type follows the same rule: numeric formats read as \`number | string\` (a form sends strings), a \`checkbox\` as a flag, a \`select\` as the union of its options, a \`connection\` as a record name, a \`form_table\` as rows.
 
 ---
 
@@ -630,34 +745,25 @@ Structure the page (no database storage):
 | Element | Description |
 |---------|-------------|
 | \`section\` | Full-width container |
-| \`row\` | Horizontal container with columns |
-| \`col\` | Column within a row |
+| \`row\` / \`col\` | Columns in a grid (\`layout\`, responsive stacking) |
 | \`div\` / \`grid\` | Generic container (any safe tag, flex/grid layout) / auto-fit grid |
 | \`tabs\` / \`tab\` | Tabbed content |
-| \`panel\` | Styled container |
-| \`banner\` / \`banner_image\` | Hero banners |
-| \`contact_form\` / \`form\` | Embedded forms |
+| \`panel\` | Styled container with optional header |
+| \`modal\` | A button that opens a dialog with the content inside |
+| \`menu_content\` | Documentation-style page with a side menu |
 
 ---
 
 ## Design Elements
 
-| Element | Description |
-|---------|-------------|
-| \`heading\` / \`paragraph\` | Text hierarchy (\`heading\` takes a \`level\` h1–h6) |
-| \`text_block\` / \`feature_card\` | Text compositions |
-| \`image\` / \`gallery\` / \`carousel\` / \`slider\` / \`video_embed\` | Media |
-| \`icon\` | Lucide icon |
-| \`button\` / \`link\` | Actions |
-| \`markdown\` / \`html_block\` | Rendered content |
-| \`feature_card\` | Feature highlight card |
-| \`review\` | Reviews block |
-| \`collection\` / \`collection_view\` | Data-driven collections |
-| \`stripe\` / \`stripe_embebed\` / \`stripe_plans\` | Stripe payments |
-| \`particles\` | Animated particle background |
-| \`seo\` | Page SEO metadata |
+| Group | Elements |
+|-------|----------|
+| **Content** | \`heading\` (\`level\` h1–h6), \`paragraph\`, \`text_block\`, \`markdown\`, \`icon\`, \`link\`, \`button\`, \`list\`, \`separator\`, \`spacer\` |
+| **Media** | \`image\`, \`gallery\`, \`carousel\`, \`video_embed\`, \`before_after\`, \`embed\`, \`map\` |
+| **Components** | \`banner\`, \`feature_card\`, \`review\`, \`contact_form\`, \`particles\`, \`booking\`, \`accordion\` / \`accordion_item\`, \`steps\`, \`stats\`, \`pricing_plan\`, \`business_hours\`, \`contact_links\`, \`whatsapp_button\` |
+| **Data** | \`collection\` / \`collection_view\`, \`entity\`, \`form\`, \`related_list\` |
 
-Two more groups are offered only by their own builders: **print** elements (Print Format Builder) and **desk** elements (Desk Page Builder).
+Apps add their own elements (the control app's \`stripe_plans\`, for example). Two more groups are offered only by their own builders: **print** elements (Print Format Builder) and **desk** elements (Desk Page Builder). Page SEO is not an element: it is a section of the Page Builder.
 
 ---
 
@@ -669,18 +775,20 @@ Common properties in an element's \`data\`:
 |----------|-------------|
 | \`name\` | Field identifier (snake_case) |
 | \`label\` | Display label |
-| \`format\` | Column/validation format (on \`input\`) |
+| \`format\` | Column, validation and print format (see above) |
 | \`required\` | Must have a value (\`1\`) |
 | \`unique\` | Must be unique in database (\`1\`) |
 | \`default_value\` | Default value |
 | \`hidden\` | Hide from UI (\`1\`) |
+| \`in_list_view\` | Show as a column of the list (\`1\`) |
 | \`write_policy\` | \`display_only\` shows it read-only; \`readonly\` / \`create_only\` / \`protected\` / \`system\` are enforced on the server |
 | \`options\` | \`select\`: newline-separated values; \`connection\`: the entity name |
 | \`description\` | Help text |
-| \`class\` | CSS classes |
+| \`class\` | Tailwind classes of the element |
 | \`formula\` | Computed value, e.g. \`qty * rate\` or \`customer.email\` — see [Computed Fields](/computed-fields) |
 | \`virtual\` | \`1\`: no column, computed every time the record is read |
-| \`fetch_if_empty\` | \`1\`: the formula only fills the field while it is empty; the field stays editable |`,
+| \`fetch_if_empty\` | \`1\`: the formula only fills the field while it is empty; the field stays editable |
+`,
           },
         },
         {
@@ -698,10 +806,14 @@ Loopar provides hooks at key points in a document's lifecycle. Use these to add 
 
 ## Model Hooks
 
-Defined in the entity's model file (\`invoice.js\`). These are the hooks the document layer calls:
+Defined in the entity's model file (\`invoice.ts\`). These are the hooks the document layer calls:
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseDocument, loopar } from "loopar";
+import type definition from "./invoice.def.ts";
+
+export default interface Invoice extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Invoice> {} }
 
 export default class Invoice extends BaseDocument {
 
@@ -723,7 +835,7 @@ export default class Invoice extends BaseDocument {
     // Runs during save (skipped with save({ validate: false }))
     await super.validate();   // keep the metadata-driven field validation
 
-    if (this.total < 0) {
+    if (Number(this.total) < 0) {
       loopar.throw("Total cannot be negative");
     }
   }
@@ -749,14 +861,25 @@ export default class Invoice extends BaseDocument {
 ### On Save (insert or update)
 
 \`\`\`
-1. beforeSave()
-2. validate()          — unless save({ validate: false })
-3. → DATABASE INSERT / UPDATE →
-4. child tables & file uploads
-5. afterSave()
+1. formulas            — computed fields are filled
+2. beforeSave()
+3. formulas again      — whatever beforeSave changed is reflected
+4. field write policy  — readonly / create_only… checked on the server
+5. validate()          — unless save({ validate: false })
+6. naming series       — the number is taken only now
+7. ┌ one transaction ─────────────────────┐
+   │ INSERT / UPDATE (version-checked)    │
+   │ child table rows                     │
+   └──────────────────────────────────────┘
+8. file uploads
+9. afterSave()
 \`\`\`
 
 Branch on \`this.__IS_NEW__\` inside \`beforeSave()\`/\`afterSave()\` to run insert-only or update-only logic.
+
+An update only applies over the version of the record it was read from: if someone else saved it in between, the save is refused instead of silently overwriting their change. Code that knowingly writes over whatever is stored uses \`save({ overwrite: true })\`.
+
+[Submittable](/submittable) entities add \`beforeSubmit\` / \`afterSubmit\` and \`beforeCancel\` / \`afterCancel\`.
 
 ### On Delete
 
@@ -772,7 +895,7 @@ Branch on \`this.__IS_NEW__\` inside \`beforeSave()\`/\`afterSave()\` to run ins
 
 For per-operation events — or to react to **another** entity's writes — subscribe with \`loopar.hook()\` from anywhere on the server:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 loopar.hook("Invoice", "afterCreate", async (data) => {
@@ -790,17 +913,15 @@ Valid events: \`beforeCreate\`, \`afterCreate\`, \`beforeUpdate\`, \`afterUpdate
 
 ## Accessing Data in Hooks
 
-\`\`\`javascript
-import { loopar } from "loopar";
-
+\`\`\`ts
 async beforeSave() {
-  // Access field values
+  // Field values — typed from the definition
   const customerName = this.customer_name;
 
   // Current user
-  this.modified_by = loopar.currentUser?.name;
+  this.approved_by = loopar.currentUser?.name;
 
-  // Query other documents
+  // Other documents — getDocument("Customer") returns the Customer model, typed
   const customer = await loopar.getDocument("Customer", this.customer);
 
   // Set field values
@@ -824,7 +945,7 @@ success:  afterSend → afterSave
 error:    sendError → saveError
 \`\`\`
 
-\`\`\`jsx
+\`\`\`tsx
 useFormEvents({
   validate:   ({ start, end }) => start > end && { field: "end", message: "End before start" },
   beforeSave: (values) => values.total > 0 || (loopar.notify("Empty order", "warning"), false),
@@ -878,8 +999,8 @@ Runs in Bun. Has access to:
 - Authentication and permissions
 - Business logic hooks
 
-\`\`\`javascript
-// entity-name.js — Model
+\`\`\`ts
+// entity-name.ts — Model (its typing lines, written by the designer, are omitted here)
 import { BaseDocument, loopar } from "loopar";
 
 export default class MyEntity extends BaseDocument {
@@ -890,8 +1011,8 @@ export default class MyEntity extends BaseDocument {
 }
 \`\`\`
 
-\`\`\`javascript
-// entity-name-controller.js — Controller (URL-reachable)
+\`\`\`ts
+// entity-name-controller.ts — Controller (URL-reachable)
 import { BaseController, loopar } from "loopar";
 
 export default class MyEntityController extends BaseController {
@@ -904,7 +1025,7 @@ export default class MyEntityController extends BaseController {
 
 ---
 
-## Client-Side (client/*.jsx)
+## Client-Side (client/*.tsx)
 
 Runs in the browser (React). Has access to:
 
@@ -914,8 +1035,8 @@ Runs in the browser (React). Has access to:
 - HTTP requests to the server (via \`loopar.call\`)
 - Component state
 
-\`\`\`jsx
-// client/my-entity-form.jsx
+\`\`\`tsx
+// client/my-entity-form.tsx
 import { useHandlers } from "@loopar/document";
 import { FormLayout } from "@loopar/form";
 import { loopar } from "loopar";
@@ -932,7 +1053,9 @@ export default function MyEntityForm() {
 }
 \`\`\`
 
-The server decides which **entry** opens (\`form\`, \`list\`, \`view\`, \`report\`, \`page\`...); the view file only adds behaviour on top of that entry through hooks: \`useDocument\`, \`useForm\`, \`useFormEvents\`, \`useHandlers\`, \`useActions\`.
+The server decides which **entry** opens (\`form\`, \`list\`, \`view\`, \`report\`, \`page\`...); the view file only adds behaviour on top of that entry through hooks: \`useDocument\`, \`useForm\`, \`useFormEvents\`, \`useHandlers\`, \`useActions\`, \`useFieldEvent\`.
+
+The \`.def.ts\` is read by both sides: the server builds the model from it, and the client types the form with it — \`useForm<typeof definition>()\` checks field names and values against the same definition.
 
 ---
 
@@ -1134,9 +1257,9 @@ The same actions under \`/desk/...\` render the admin UI instead of JSON.
 
 ## Custom Actions
 
-Add custom endpoints in the entity's **controller** file (\`customer-controller.js\`):
+Add custom endpoints in the entity's **controller** file (\`customer-controller.ts\`):
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseController, loopar } from "loopar";
 
 export default class CustomerController extends BaseController {
@@ -1163,13 +1286,17 @@ export default class CustomerController extends BaseController {
 
 > The URL segment is the **literal method name without the \`action\` prefix** — \`actionSendWelcomeEmail\` → \`/api/Customer/sendWelcomeEmail\`. There is no kebab-case conversion. Use \`publicAction*\` for endpoints that must work without login.
 
+### Between apps (server side)
+
+Code in another app doesn't go through HTTP: it calls the functions the entity exports in its \`customer.api.ts\` — \`const { createCustomer } = await loopar.api("Customer")\` — or works on the record itself with \`loopar.getDocument("Customer", name)\`.
+
 ---
 
 ## Calling Actions from the Client
 
 Use the client \`loopar\` object instead of raw \`fetch\` — it handles the CSRF header and cookies for you:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 // Invoke a controller action — always POST /{Document}/{action}
@@ -1239,27 +1366,30 @@ Loopar uses a Knex-powered data layer to support multiple database backends. The
 
 When you create or modify an entity:
 
-1. Loopar reads the element definitions from the entity's \`doc_structure\`
+1. Loopar reads the elements from the entity's definition (\`<entity>.def.ts\`)
 2. Compares with the current database schema
 3. Generates the DDL through Knex
 4. Applies changes automatically
 
 \`\`\`
-Entity Definition → Schema Diff → Migration → Database
+<entity>.def.ts → Schema Diff → ALTER → Database (per tenant)
 \`\`\`
+
+Removed fields stay as orphan columns (no data is dropped). What a definition can't express — moving values to a renamed field, reshaping data — goes in an app [data migration](/concepts).
 
 ---
 
 ## Format to Column Mapping
 
-Column types come from the element (or an \`input\`'s \`format\`):
+Column types come from the field's \`format\` (an element's default format when it sets none):
 
 | Format / Element | MySQL | PostgreSQL |
 |------------------|-------|------------|
 | \`data\` (input) | VARCHAR(255) | VARCHAR(255) |
 | \`text\` / \`textarea\` | TEXT / LONGTEXT | TEXT |
-| \`int\` / \`integer\` | INT | INTEGER |
+| \`int\` | INT | INTEGER |
 | \`float\` | FLOAT | REAL |
+| \`decimal\` | DECIMAL(10,2) | NUMERIC(10,2) |
 | \`currency\` | DECIMAL(18,4) | NUMERIC(18,4) |
 | \`date\` | DATE | DATE |
 | \`datetime\` / \`date_time\` | TIMESTAMP | TIMESTAMP |
@@ -1276,10 +1406,10 @@ Custom formats can be added at runtime with \`registerColumnFormat(name, def)\`.
 
 Access the database in server-side code:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
-// Get a document
+// Get a document (typed: the Customer model)
 const customer = await loopar.getDocument("Customer", "CUST-001");
 
 // Create a document
@@ -1313,16 +1443,16 @@ const results = await loopar.db.raw(
 
 A \`connection\` element references records of the entity named in \`options\` (\`multiple\` allows several):
 
-\`\`\`json
-{ "element": "connection", "data": { "name": "customer", "options": "Customer" } }
+\`\`\`ts
+{ node: "inv_customer", element: CONNECTION, data: { name: "customer", label: "Customer", options: "Customer" } }
 \`\`\`
 
 ### Child Tables (One-to-Many)
 
 A \`form_table\` element creates a child entity whose rows carry a parent reference:
 
-\`\`\`json
-{ "element": "form_table", "data": { "name": "items", "options": "Invoice Item" } }
+\`\`\`ts
+{ node: "inv_items", element: FORM_TABLE, data: { name: "items", label: "Items", options: "Invoice Item" } }
 \`\`\`
 
 ### Extensions (One-to-One, across apps)
@@ -1408,7 +1538,7 @@ The \`collection_view\` element can render a public comment block on detail page
 
 ## Programmatic API
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.comments.add({
   document: "Project",
   document_name: "my-project",
@@ -1473,7 +1603,7 @@ Themes are defined using CSS custom properties:
 
 In your components, use Tailwind classes:
 
-\`\`\`jsx
+\`\`\`tsx
 // Background colors
 <div className="bg-background" />
 <div className="bg-primary" />
@@ -1515,7 +1645,7 @@ Loopar includes several pre-built themes:
 
 Define a new theme in your app:
 
-\`\`\`javascript
+\`\`\`ts
 // Custom theme definition
 const myTheme = {
   name: "corporate",
@@ -1539,7 +1669,7 @@ Dark mode is automatic based on:
 2. System preference (\`prefers-color-scheme\`)
 3. Manual toggle
 
-\`\`\`jsx
+\`\`\`tsx
 // Toggle dark mode
 import { useWorkspace } from "@workspace/workspace-provider";
 
@@ -1571,6 +1701,8 @@ Quick reference for Loopar terminology.
 | Term | Definition |
 |------|------------|
 | **Entity** | The core model definition that generates database tables, APIs, and UI |
+| **Definition** | \`<entity>.def.ts\` — an entity, page or form as code; its only source |
+| **Format** | What a field stores (\`int\`, \`currency\`, \`email\`…): its column, check and print |
 | **Builder** | Specialized entity type for creating specific model types |
 | **App** | Self-contained application package with modules and entities |
 | **Module** | Organizational unit that groups related entities |
@@ -1581,7 +1713,9 @@ Quick reference for Loopar terminology.
 | **Component** | UI element used in drag-and-drop design |
 | **Field** | Data attribute defined in an entity |
 | **Hook** | Lifecycle callback (beforeSave, afterSave, etc.) |
-| **Controller** | Server-side class handling business logic |
+| **Model** | Server-side class of an entity (\`<entity>.ts\`): its hooks and business logic |
+| **Controller** | Server-side class exposing HTTP actions (\`<entity>-controller.ts\`) |
+| **Entity API** | Functions an entity offers other apps (\`<entity>.api.ts\`, \`loopar.api()\`) |
 | **Action** | Custom API endpoint defined in a controller |
 | **Connection** | A \`connection\` field — a reference to records of another entity |
 | **Form Table** | \`form_table\` element holding child records (one-to-many) |
@@ -1608,13 +1742,17 @@ Quick reference for Loopar terminology.
 
 ## File Extensions
 
-| Extension | Purpose |
-|-----------|--------|
-| \`.json\` | Entity/component definitions |
-| \`.js\` | Server-side controller |
-| \`.jsx\` | Client-side React component |
-| \`config.json\` | Tenant configuration (\`sites/<tenant>/\`) |
-| \`.mjs\` | ES Module JavaScript |`,
+All the code is TypeScript, run directly by Bun.
+
+| File | Purpose |
+|------|--------|
+| \`<name>.def.ts\` | Definition of an entity, page, form, report or controller (written by the designer) |
+| \`<name>.ts\` | Model — server-side logic |
+| \`<name>-controller.ts\` | Controller — HTTP actions |
+| \`<name>.api.ts\` | Functions other apps call (\`loopar.api()\`) |
+| \`client/*.tsx\` | Client-side React views |
+| \`installer.json\` / \`installer.ts\` | App manifest / install logic |
+| \`config.json\` | Tenant configuration (\`sites/<tenant>/\`) |`,
           },
         },
       ],

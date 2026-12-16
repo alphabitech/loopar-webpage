@@ -75,8 +75,8 @@ From there the admin narrows or widens per document in the Permission Manager.
 
 ### Declaring roles in your installer
 
-\`\`\`js
-// apps/<app>/installer.js
+\`\`\`ts
+// apps/<app>/installer.ts
 import { CoreInstaller } from 'loopar';
 
 export default class installer extends CoreInstaller {
@@ -163,7 +163,7 @@ When a grant is \`own\`, Loopar evaluates ownership **only for the request itsel
 
 Override the resolution in the controller:
 
-\`\`\`js
+\`\`\`ts
 export default class QuoteController extends BaseController {
   // simplest: another column identifies the owner
   static ownerField = 'customer';
@@ -180,7 +180,7 @@ Records created before the upgrade have \`__created_by__ = NULL\`: nobody owns t
 
 Portal users — people outside the staff signing in to see *their* orders, invoices or tickets — are not owners of those records: staff created them. The \`portal\` scope narrows a grant to the records of the account(s) the user belongs to.
 
-The framework doesn't know what an account is: an installed app provides it in \`apps/<app>/portal.js\` (see [Portal](/crm)). A CRM app, for example, says the account is a Customer, reached through one explicit chain set up by staff:
+The framework doesn't know what an account is: an installed app provides it in \`apps/<app>/portal.ts\` (see [Portal](/crm)). A CRM app, for example, says the account is a Customer, reached through one explicit chain set up by staff:
 
 \`\`\`
 User ──(Contact.user)──▶ Contact ──(Customer.contacts)──▶ Customer(s)
@@ -248,7 +248,7 @@ Click toggles the grant; the small pill under a direct cell switches \`all\` / \
 
 The desk client receives the user's effective grants (app-level grants already expanded per document). From \`@context/permissions\`:
 
-\`\`\`jsx
+\`\`\`tsx
 import { useAuth } from '@context/permissions';
 
 const { award, scope, canOn } = useAuth();

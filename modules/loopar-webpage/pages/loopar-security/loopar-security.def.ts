@@ -83,7 +83,7 @@ Every request is resolved to one tenant **before** any controller runs, and that
 
 **No mutations over GET.** \`delete\` and \`bulkDelete\` are refused over GET, and a controller can list more with \`static postOnlyActions\`:
 
-\`\`\`javascript
+\`\`\`ts
 export default class InvoiceController extends BaseController {
   static postOnlyActions = ["approve", "void"];
 }

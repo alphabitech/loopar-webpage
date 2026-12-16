@@ -98,7 +98,7 @@ The transporter is pooled and created lazily on the first send, so settings chan
                 key: "md_email_send",
                 value: `## Send Immediately
 
-\`\`\`javascript
+\`\`\`ts
 import loopar from "loopar";
 
 await loopar.mail.send({
@@ -141,7 +141,7 @@ await loopar.mail.send({
                 key: "md_email_templates",
                 value: `Store reusable email bodies as templates and render them with variables:
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.mail.sendTemplate({
   template: "welcome",
   to: "customer@example.com",
@@ -151,7 +151,7 @@ await loopar.mail.sendTemplate({
 
 Preview a rendered template without sending it:
 
-\`\`\`javascript
+\`\`\`ts
 const html = await loopar.mail.previewTemplate("welcome", { name: "John" });
 \`\`\`
 
@@ -181,7 +181,7 @@ Templates are cached after first load for fast repeated sends.`,
                 key: "md_email_queue",
                 value: `For transactional mail that shouldn't block a request, queue it. Queued messages are persisted, prioritized, and retried automatically.
 
-\`\`\`javascript
+\`\`\`ts
 // Queue a single message
 await loopar.mail.queue({
   to: "customer@example.com",
@@ -196,7 +196,7 @@ await loopar.mail.queueBulk(messages, { priority: "Normal" });
 
 ## Processing & Monitoring
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.mail.processQueue(10);     // send up to 10 pending items
 const stats = await loopar.mail.getQueueStats();
 await loopar.mail.retryFailed();        // retry failed messages

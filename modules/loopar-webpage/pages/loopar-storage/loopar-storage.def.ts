@@ -57,7 +57,7 @@ Read   → loopar.storage.for(file.storage_driver)   ← the owner, not the acti
 
 Custom providers implement the \`StorageDriver\` contract:
 
-\`\`\`javascript
+\`\`\`ts
 class MyDriver extends StorageDriver {
   get name() { return "my-provider"; }
   async upload({ buffer, originalName, app, visibility, contentType }) {
@@ -69,7 +69,7 @@ class MyDriver extends StorageDriver {
 }
 \`\`\`
 
-> **Security:** start \`upload()\` with \`assertSafeUpload(originalName, contentType)\` and \`importFromUrl()\` with \`await assertSafeRemoteUrl(url)\` (both from \`core/global/storage/upload-guard.js\`), as the built-in drivers do. They reject active content the browser would run in your origin (HTML, SVG, XML, JS) and URLs that resolve to private or cloud-metadata addresses. See [Security](/security).`,
+> **Security:** start \`upload()\` with \`assertSafeUpload(originalName, contentType)\` and \`importFromUrl()\` with \`await assertSafeRemoteUrl(url)\` (both from \`core/global/storage/upload-guard.ts\`), as the built-in drivers do. They reject active content the browser would run in your origin (HTML, SVG, XML, JS) and URLs that resolve to private or cloud-metadata addresses. See [Security](/security).`,
           },
         },
         {

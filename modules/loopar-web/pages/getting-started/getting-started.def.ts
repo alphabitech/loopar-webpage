@@ -581,7 +581,7 @@ Tenants are managed from the **TUI** (\`bun run start\`) or from the **Tenant Ma
 
 ## Accessing Tenant Manager
 
-1. Open \`http://localhost:3000/desk\`
+1. Open \`http://dev.localhost/desk\`
 2. Open **Tenant Manager** (or search it with \`Ctrl/⌘ + K\`)
 
 ---
@@ -886,7 +886,7 @@ Congratulations! You have Loopar running. Here's what to explore next:
 
 ## Build Your First App
 
-1. Open \`http://localhost:3000/desk\`
+1. Open \`http://dev.localhost/desk\`
 2. Go to **App Manager** → **New**
 3. Create your first Entity
 4. Design its form by drag and drop

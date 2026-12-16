@@ -130,7 +130,7 @@ node --test --test-force-exit test/integration/permissions.test.js   # one file
 
 \`bootTestTenant()\` creates a throwaway tenant (\`sites/__loopar_test_<pid>__\`, SQLite), installs the \`loopar\` app through its real installer and removes it in \`teardown()\`. Code that touches the tenant runs inside \`t.run()\`:
 
-\`\`\`javascript
+\`\`\`ts
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { loopar } from "loopar";

@@ -28,6 +28,7 @@ Complete reference for Loopar's server-side APIs.
 | \`loopar\` | Global framework object |
 | \`BaseDocument\` | Base class for Models |
 | \`BaseController\` | Base class for Controllers |
+| \`FieldsOf\` / \`LooparDocuments\` | Global types: a model's fields from its definition, and the entity → model map |
 
 ---
 
@@ -35,11 +36,11 @@ Complete reference for Loopar's server-side APIs.
 
 \`loopar\` is a **named export** on the server:
 
-\`\`\`javascript
-// In Model (.js)
+\`\`\`ts
+// In a Model (<entity>.ts)
 import { BaseDocument, loopar } from "loopar";
 
-// In Controller (-controller.js)
+// In a Controller (<entity>-controller.ts)
 import { BaseController, loopar } from "loopar";
 
 // In any server file
@@ -49,30 +50,33 @@ import { loopar } from "loopar";
 import { loopar, Op } from "loopar";
 \`\`\`
 
-> On the **client** (\`.jsx\` files) \`loopar\` resolves to the browser runtime, which also exposes \`loopar\` as a named export: \`import { loopar } from "loopar";\`
+Import the framework without file extensions (\`loopar\`, \`loopar/core/...\`, \`loopar/testing\`); between your own server files use relative imports **with** their real extension (\`./invoices.ts\`) — Bun runs the \`.ts\` as written.
+
+> On the **client** (\`.tsx\` files) \`loopar\` resolves to the browser runtime, which also exposes \`loopar\` as a named export: \`import { loopar } from "loopar";\`
 
 ---
 
 ## Quick Reference
 
 ### Document Operations
-\`\`\`javascript
-const doc = await loopar.getDocument("Entity", "name");
+\`\`\`ts
+const doc = await loopar.getDocument("Entity", "name");   // typed with the entity's model
 const doc = await loopar.newDocument("Entity");
 await doc.save();
 await doc.delete();
 const list = await loopar.getList("Entity", { filters: { status: "Active" } });
+const api = await loopar.api("Entity");                   // functions of <entity>.api.ts
 \`\`\`
 
 ### Database Queries
-\`\`\`javascript
+\`\`\`ts
 const all = await loopar.db.getAll("Entity", fields, filter);
 const count = await loopar.db.count("Entity", filters);
 const value = await loopar.db.getValue("Entity", "name", "field");
 \`\`\`
 
 ### Utilities
-\`\`\`javascript
+\`\`\`ts
 const user = loopar.currentUser;           // logged-in user (or null)
 const settings = await loopar.getSettings();
 await loopar.mail.send({ to, subject, html });
@@ -90,7 +94,7 @@ await loopar.mail.send({ to, subject, html });
 
 The main framework object available throughout the server-side code.
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 \`\`\`
 
@@ -102,7 +106,7 @@ import { loopar } from "loopar";
 
 Retrieve an existing document by name.
 
-\`\`\`javascript
+\`\`\`ts
 const customer = await loopar.getDocument("Customer", "CUST-0001");
 
 // Access fields
@@ -123,7 +127,7 @@ const maybe = await loopar.getDocument("Customer", "CUST-0001", null, { ifNotFou
 | \`data\` | object | Values to merge onto the loaded document (optional) |
 | \`options\` | object | \`{ ifNotFound: "throw" \\| null }\` — default throws a 404 |
 
-**Returns:** Document instance
+**Returns:** Document instance. With a literal entity name the result is typed as that entity's model (every model registers itself in \`LooparDocuments\`): \`loopar.getDocument("Customer", …)\` gives a \`Customer\`, with its fields and methods. A name known only at runtime gives a loose document.
 
 ---
 
@@ -131,7 +135,7 @@ const maybe = await loopar.getDocument("Customer", "CUST-0001", null, { ifNotFou
 
 Create a new document instance.
 
-\`\`\`javascript
+\`\`\`ts
 // Create empty
 const customer = await loopar.newDocument("Customer");
 customer.customer_name = "John Doe";
@@ -152,7 +156,7 @@ await task.save();
 | \`entity\` | string | Entity name |
 | \`data\` | object | Initial field values (optional) |
 
-**Returns:** New document instance (unsaved)
+**Returns:** New document instance (unsaved), typed like \`getDocument()\`
 
 ---
 
@@ -160,7 +164,7 @@ await task.save();
 
 Delete a document by name.
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.deleteDocument("Customer", "CUST-0001");
 
 // Hard-delete even if other documents reference it
@@ -179,7 +183,7 @@ await loopar.deleteDocument("Customer", "CUST-0001", { force: true, sofDelete: f
 
 Paginated list of documents (what the desk list views use).
 
-\`\`\`javascript
+\`\`\`ts
 const list = await loopar.getList("Task", {
   fields: ["name", "title", "status"],
   filters: { status: "Open" },
@@ -192,13 +196,29 @@ const list = await loopar.getList("Task", {
 
 ---
 
+### loopar.api(entity)
+
+What an entity offers **other apps**: the exports of \`<entity>.api.ts\` in the entity's own folder.
+
+\`\`\`ts
+// apps/erp/modules/crm/entities/customer/customer.api.ts
+export async function createCustomer(data) { /* ... */ }
+
+// any other app
+const { createCustomer } = await loopar.api("Customer");
+\`\`\`
+
+The entity is found by name, like \`getDocument()\` — the caller never knows which app or module holds it. Only entities of apps installed in the workspace answer (404 otherwise, or when the entity has no \`.api.ts\`). A record's own behaviour stays on its model; the api holds what works without one.
+
+---
+
 ## User & Session
 
 ### loopar.currentUser
 
 The authenticated user for the current request (or \`null\`).
 
-\`\`\`javascript
+\`\`\`ts
 const user = loopar.currentUser;
 
 if (user) {
@@ -210,7 +230,7 @@ if (user) {
 
 Auth helpers live on \`loopar.auth\`, not on \`loopar\` directly:
 
-\`\`\`javascript
+\`\`\`ts
 const user = await loopar.auth.getUser("user@example.com");
 const isDisabled = await loopar.auth.disabledUser(userId);
 \`\`\`
@@ -219,7 +239,7 @@ const isDisabled = await loopar.auth.disabledUser(userId);
 
 A key/value store bound to the visitor's session — **not** a user object.
 
-\`\`\`javascript
+\`\`\`ts
 loopar.session.set("myKey", value);
 loopar.session.get("myKey");
 loopar.session.remove("myKey");
@@ -227,7 +247,7 @@ loopar.session.remove("myKey");
 
 List state does **not** live in the session: filters and page come from the request URL.
 
-\`\`\`javascript
+\`\`\`ts
 loopar.getQ("Customer");     // { status: "Active" } from /desk/Customer/list?status=Active
 loopar.getPage("Customer");  // 2 from ?page=2
 \`\`\`
@@ -242,7 +262,7 @@ Both only answer for the entity the request targets — any other list read in t
 
 Access system settings (cached after the first call).
 
-\`\`\`javascript
+\`\`\`ts
 // System settings document
 const settings = await loopar.getSettings();
 
@@ -258,7 +278,7 @@ const dbConfig = loopar.getDbConfig();
 
 Send an email through the built-in email service (\`loopar.mail\`).
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.mail.send({
   to: "customer@example.com",
   subject: "Welcome!",
@@ -286,7 +306,7 @@ await loopar.mail.send({
 
 Abort the current action with an error. Pass a **string** for a generic 400, or an **object** with \`code\` to control the HTTP status. The optional second argument is a **redirect URL** (used for auth/session failures), not a status code.
 
-\`\`\`javascript
+\`\`\`ts
 if (!customer) {
   loopar.throw({ code: 404, message: "Customer not found" });
 }
@@ -308,7 +328,7 @@ loopar.throw("Session expired", "/auth/login");
 
 Subscribe to persistence events for an entity — fired at the ORM layer for **any** write (including \`loopar.db.setValue\`-style updates from the document layer).
 
-\`\`\`javascript
+\`\`\`ts
 loopar.hook("Customer", "afterCreate", async (data) => {
   await loopar.mail.send({ to: data.email, subject: "Welcome!", html: "..." });
 });
@@ -322,7 +342,7 @@ Valid events: \`beforeSave\`, \`beforeCreate\`, \`beforeUpdate\`, \`beforeDelete
 
 Broadcast a realtime event to connected clients (Socket.IO, tenant-scoped).
 
-\`\`\`javascript
+\`\`\`ts
 loopar.emit("orders:created", { name: order.name });
 \`\`\``,
           },
@@ -338,7 +358,7 @@ loopar.emit("orders:created", { name: order.name });
 
 \`loopar.db\` is the framework's data layer — a Knex-powered query engine that works across MySQL/MariaDB, PostgreSQL, SQLite, SQL Server and Oracle.
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 const results = await loopar.db.getAll("Customer");
@@ -352,7 +372,7 @@ const results = await loopar.db.getAll("Customer");
 
 Get a paginated list of records.
 
-\`\`\`javascript
+\`\`\`ts
 // All fields, current page
 const page = await loopar.db.getList("Customer");
 
@@ -372,7 +392,7 @@ Pagination is controlled by \`loopar.db.pagination\` and \`loopar.db.setPage(n)\
 
 Same as \`getList\`, but returns **every** matching row (no pagination).
 
-\`\`\`javascript
+\`\`\`ts
 const customers = await loopar.db.getAll(
   "Customer",
   ["name", "email"],
@@ -392,7 +412,7 @@ const customers = await loopar.db.getAll(
 
 Get a single raw row matching a filter, or \`null\`.
 
-\`\`\`javascript
+\`\`\`ts
 const row = await loopar.db.getRow("Customer", { email: "john@example.com" });
 \`\`\`
 
@@ -402,7 +422,7 @@ const row = await loopar.db.getRow("Customer", { email: "john@example.com" });
 
 Get one field value from a document.
 
-\`\`\`javascript
+\`\`\`ts
 const email = await loopar.db.getValue("Customer", "CUST-0001", "email");
 \`\`\`
 
@@ -412,7 +432,7 @@ const email = await loopar.db.getValue("Customer", "CUST-0001", "email");
 
 Count records matching a filter.
 
-\`\`\`javascript
+\`\`\`ts
 const active = await loopar.db.count("Customer", { status: "Active" });
 \`\`\`
 
@@ -422,7 +442,7 @@ const active = await loopar.db.count("Customer", { status: "Active" });
 
 Check whether an entity record or a physical table exists.
 
-\`\`\`javascript
+\`\`\`ts
 const exists = await loopar.db.hasTable("Customer");
 \`\`\`
 
@@ -432,7 +452,7 @@ const exists = await loopar.db.hasTable("Customer");
 
 Filters are plain objects. For operators, import \`Op\` from \`loopar\`:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar, Op } from "loopar";
 
 // Exact match (AND between keys)
@@ -453,7 +473,7 @@ import { loopar, Op } from "loopar";
 
 Update a single field directly.
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.db.setValue("Customer", "CUST-0001", "status", "VIP");
 \`\`\`
 
@@ -465,7 +485,7 @@ await loopar.db.setValue("Customer", "CUST-0001", "status", "VIP");
 
 Low-level row operations used by the document layer. In application code, prefer \`doc.save()\` and \`doc.delete()\`.
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.db.deleteWhere("Log", { created_at: { [Op.lt]: "2024-01-01" } });
 \`\`\`
 
@@ -477,7 +497,7 @@ await loopar.db.deleteWhere("Log", { created_at: { [Op.lt]: "2024-01-01" } });
 
 Run a parameterized raw query.
 
-\`\`\`javascript
+\`\`\`ts
 const stats = await loopar.db.raw(\`
   SELECT project, COUNT(*) AS task_count
   FROM Task
@@ -492,7 +512,7 @@ const stats = await loopar.db.raw(\`
 
 ## Transactions
 
-\`\`\`javascript
+\`\`\`ts
 await loopar.db.beginTransaction();
 try {
   const order = await loopar.newDocument("Order", { customer: "CUST-0001" });
@@ -522,16 +542,18 @@ try {
 
 Base class for all Models. Extend this to add custom logic to your entities.
 
-\`\`\`javascript
-// customer.js (MODEL)
+\`\`\`ts
+// customer.ts (MODEL) — the designer writes this file when the entity is saved
 import { BaseDocument } from "loopar";
+import type definition from "./customer.def.ts";
 
-export default class Customer extends BaseDocument {
-  constructor(props) {
-    super(props);
-  }
-}
+export default interface Customer extends FieldsOf<typeof definition> {}
+declare global { interface LooparDocuments extends Record<(typeof definition)["name"], Customer> {} }
+
+export default class Customer extends BaseDocument {}
 \`\`\`
+
+The two declaration lines are the same in every model: \`FieldsOf\` gives the class the fields of its definition, typed by their format (numbers are \`number | string\`, a \`select\` is the union of its options, a \`checkbox\` a flag), plus a \`get<Field>\` property per field holding the field object (\`this.getCustomerName\`). The \`LooparDocuments\` line registers it under the entity's name so \`getDocument("Customer")\` is typed. A property that is not a field is declared in the class with \`declare\` (\`declare __ACTOR__?: string;\`) — never as a plain class field, which would reset what the base constructor set.
 
 ---
 
@@ -541,7 +563,7 @@ export default class Customer extends BaseDocument {
 
 Access and set field values directly.
 
-\`\`\`javascript
+\`\`\`ts
 // Read fields
 const name = this.customer_name;
 const email = this.email;
@@ -549,7 +571,12 @@ const status = this.status;
 
 // Set fields
 this.status = "Active";
-this.total = this.subtotal + this.tax;
+this.total = Number(this.subtotal) + Number(this.tax);   // numeric fields read as number | string
+\`\`\`
+
+Their types come from the definition: a typo in a field name, or a value that isn't one of a \`select\`'s options, is a type error (\`bun run typecheck\`).
+
+\`\`\`ts
 \`\`\`
 
 ---
@@ -558,7 +585,7 @@ this.total = this.subtotal + this.tax;
 
 The document's unique identifier.
 
-\`\`\`javascript
+\`\`\`ts
 console.log(this.name); // "CUST-0001"
 \`\`\`
 
@@ -568,7 +595,7 @@ console.log(this.name); // "CUST-0001"
 
 Whether this is a new (unsaved) document.
 
-\`\`\`javascript
+\`\`\`ts
 async beforeSave() {
   if (this.__IS_NEW__) {
     this.status = this.status || "Draft";
@@ -582,11 +609,11 @@ async beforeSave() {
 
 Models don't carry a session object — use the global:
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 async beforeSave() {
-  this.modified_by = loopar.currentUser?.name;
+  this.approved_by = loopar.currentUser?.name;
 }
 \`\`\`
 
@@ -598,7 +625,7 @@ async beforeSave() {
 
 Save the document to database (insert when new, update otherwise). Child tables, file uploads and the owning app's version bump are handled automatically.
 
-\`\`\`javascript
+\`\`\`ts
 // Simple save
 await this.save();
 
@@ -607,9 +634,14 @@ await this.save({ validate: false });
 
 // Force re-writing child table rows (used by installers)
 await this.save({ forceChildren: true });
+
+// Write over whatever is stored, skipping the version check
+await this.save({ overwrite: true });
 \`\`\`
 
-**Execution order:** \`beforeSave()\` → \`validate()\` (unless \`validate: false\`) → INSERT/UPDATE → child tables → file uploads → \`afterSave()\`
+**Execution order:** formulas → \`beforeSave()\` → formulas again → field write policy → \`validate()\` (unless \`validate: false\`) → naming series → one transaction (INSERT/UPDATE + child tables) → file uploads → \`afterSave()\`
+
+An update applies only over the version of the record it was read from (\`__version__\`): if someone saved it in between, the save is refused instead of overwriting their change.
 
 ---
 
@@ -617,7 +649,7 @@ await this.save({ forceChildren: true });
 
 Delete the document. Fails with a validation error if other documents reference it, unless \`force\` is set.
 
-\`\`\`javascript
+\`\`\`ts
 await this.delete();
 
 await this.delete({ force: true, sofDelete: false }); // hard delete
@@ -631,7 +663,7 @@ await this.delete({ force: true, sofDelete: false }); // hard delete
 
 Get the document's data as a plain object (\`values()\` resolves formatted/computed values; \`rawValues()\` returns stored values).
 
-\`\`\`javascript
+\`\`\`ts
 const data = await this.values();
 // { name: "CUST-0001", customer_name: "John", email: "john@...", ... }
 \`\`\`
@@ -654,10 +686,10 @@ Override these methods to add custom logic. These are the hooks the document lay
 
 ### async beforeSave()
 
-\`\`\`javascript
+\`\`\`ts
 async beforeSave() {
   // Calculate totals
-  this.total = this.subtotal + this.tax - this.discount;
+  this.total = Number(this.subtotal) + Number(this.tax) - Number(this.discount);
 
   // Update full name
   this.full_name = \`\${this.first_name} \${this.last_name}\`;
@@ -674,11 +706,11 @@ async beforeSave() {
 
 Validate before any save operation. The base implementation validates every field against the entity metadata (required, unique, format...) — call \`super.validate()\` to keep it.
 
-\`\`\`javascript
+\`\`\`ts
 async validate() {
   await super.validate();
 
-  if (this.amount < 0) {
+  if (Number(this.amount) < 0) {
     loopar.throw("Amount cannot be negative");
   }
 
@@ -694,7 +726,7 @@ async validate() {
 
 ### async afterSave()
 
-\`\`\`javascript
+\`\`\`ts
 async afterSave() {
   if (this.__IS_NEW__) {
     // Send welcome email on first save
@@ -711,7 +743,7 @@ async afterSave() {
 
 ### async afterDelete()
 
-\`\`\`javascript
+\`\`\`ts
 async afterDelete() {
   console.log(\`Customer \${this.name} deleted\`);
 }
@@ -721,7 +753,7 @@ async afterDelete() {
 
 ## ORM-level hooks (any entity, from anywhere)
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 loopar.hook("Order", "afterCreate", async (data) => {
@@ -743,18 +775,29 @@ loopar.hook("Order", "afterCreate", async (data) => {
 
 Base class for Controllers. Only methods prefixed with \`action\` (or \`publicAction\`) are accessible via URL.
 
-\`\`\`javascript
-// customer-controller.js (CONTROLLER)
+\`\`\`ts
+// customer-controller.ts (CONTROLLER) — written by the designer, you add the actions
 import { BaseController, loopar } from "loopar";
 
 export default class CustomerController extends BaseController {
 
   // GET/POST /api/Customer/stats
   async actionStats() {
-    return { total: 100 };
+    return { total: await loopar.db.count("Customer", {}) };
   }
 }
 \`\`\`
+
+The designer picks the base class from what the definition is:
+
+| Definition | Controller extends |
+|------------|--------------------|
+| Entity (document) | \`BaseController\` |
+| Single | \`SingleController\` |
+| Page / Form / View / Report | \`PageController\` / \`FormController\` / \`ViewController\` / \`ReportController\` |
+| Desk Page / Print Format | \`DeskPageController\` / \`PrintFormatController\` |
+| Contact Form | \`BaseContactFormController\` |
+| Child entity | — no controller: its rows are reached through the parent |
 
 ---
 
@@ -783,7 +826,7 @@ The same controller serves every workspace: \`/desk/Entity/action\` renders the 
 
 Request data (POST body, including multipart fields and files).
 
-\`\`\`javascript
+\`\`\`ts
 async actionCreate() {
   const { name, email, status } = this.data;
 
@@ -804,7 +847,7 @@ async actionCreate() {
 
 Query-string parameters. Query params are also spread onto the controller instance (e.g. \`?name=X\` sets \`this.name\`).
 
-\`\`\`javascript
+\`\`\`ts
 async actionView() {
   const name = this.query.name;   // same as this.name
   const document = await loopar.getDocument(this.document, name);
@@ -824,7 +867,7 @@ The entity name and action resolved from the URL (\`/{workspace}/{document}/{act
 
 The underlying request and response (Loopar's HTTP layer on Bun, Express-style API: \`req.query\`, \`req.body\`, \`res.json()\`…).
 
-\`\`\`javascript
+\`\`\`ts
 async actionExport() {
   this.res.setHeader("Content-Type", "text/csv");
   this.res.setHeader("Content-Disposition", "attachment; filename=customers.csv");
@@ -836,7 +879,7 @@ async actionExport() {
 
 ### Current user
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 async actionProfile() {
@@ -886,7 +929,7 @@ Every entity controller inherits these from \`BaseController\`:
 
 ### Query Action
 
-\`\`\`javascript
+\`\`\`ts
 // GET /api/Customer/topCustomers?status=Active
 async actionTopCustomers() {
   const { status } = this.query;
@@ -903,7 +946,7 @@ async actionTopCustomers() {
 
 ### Action with Document
 
-\`\`\`javascript
+\`\`\`ts
 // POST /api/Customer/upgradeToVip  (body: { name: "CUST-0001" })
 async actionUpgradeToVip() {
   const { name } = this.data;
@@ -924,7 +967,7 @@ async actionUpgradeToVip() {
 
 ### Stats/Aggregation Action
 
-\`\`\`javascript
+\`\`\`ts
 // GET /api/Task/dashboard
 async actionDashboard() {
   const user = loopar.currentUser?.name;
@@ -943,7 +986,7 @@ async actionDashboard() {
 
 ### Public Action (no auth)
 
-\`\`\`javascript
+\`\`\`ts
 // POST /api/Contact Message/submit — reachable without login
 async publicActionSubmit() {
   const message = await loopar.newDocument("Contact Message", this.data);
@@ -958,7 +1001,7 @@ async publicActionSubmit() {
 
 ## Error Handling
 
-\`\`\`javascript
+\`\`\`ts
 async actionRiskyOperation() {
   try {
     await this.performOperation();
@@ -976,7 +1019,7 @@ async actionRiskyOperation() {
 
 Static class fields fine-tune which actions are available:
 
-\`\`\`javascript
+\`\`\`ts
 export default class TaskController extends BaseController {
   // Extra inherited actions to enable on this entity's views
   static enabledActions = ["archive"];
@@ -1079,7 +1122,7 @@ The same URL under \`/desk\` opens the list already filtered — share or bookma
 
 A controller method becomes a URL with its prefix stripped — **no kebab-case conversion**, the segment is the literal method suffix:
 
-\`\`\`javascript
+\`\`\`ts
 async actionStats() { ... }         // GET/POST /api/Customer/stats
 async actionMarkComplete() { ... }  // GET/POST /api/Task/markComplete
 async publicActionTrack() { ... }   // GET/POST /api/Page View/track — public
@@ -1145,13 +1188,13 @@ The \`/api\` workspace uses **cookie-based sessions**, not bearer tokens:
 
 \`\`\`bash
 # 1. Login (saves cookies)
-curl -c cookies.txt -X POST http://localhost:3000/auth/login \\
+curl -c cookies.txt -X POST http://dev.localhost/auth/login \\
   -d "email=admin@example.com&password=secret"
 
 # 2. Authenticated call with CSRF header
 CSRF=$(grep csrf-token cookies.txt | awk '{print $7}')
 curl -b cookies.txt -H "x-csrf-token: $CSRF" \\
-  -X POST http://localhost:3000/api/Customer/update?name=CUST-0001 \\
+  -X POST http://dev.localhost/api/Customer/update?name=CUST-0001 \\
   -H "Content-Type: application/json" \\
   -d '{"status": "VIP"}'
 \`\`\`
@@ -1168,7 +1211,7 @@ Actions declared as \`publicAction*\` skip login and CSRF entirely — that's th
             name: "md_api_client",
             value: `# Client-Side API
 
-Utilities for client-side code (\`.jsx\` files inside an entity's \`client/\` folder).
+Utilities for client-side code (\`.tsx\` files inside an entity's \`client/\` folder).
 
 ---
 
@@ -1176,18 +1219,20 @@ Utilities for client-side code (\`.jsx\` files inside an entity's \`client/\` fo
 
 The server decides which **entry** opens a document (\`Document.entry\`): \`form\`, \`view\`, \`report\`, \`list\`, \`page\`, \`web\`, \`auth\`, \`installer\`. Each entry mounts its providers and a default layout, so an entity works with no client file at all.
 
-A client file is an optional **view**: a React function with no props, named \`client/<entity>-<kind>.jsx\`, that adds behavior through hooks and paints the entry's layout.
+A client file is an optional **view**: a React function with no props, named \`client/<entity>-<kind>.tsx\`, that adds behavior through hooks and paints the entry's layout.
 
-\`\`\`jsx
-// client/task-form.jsx
+\`\`\`tsx
+// client/task-form.tsx
 import { useDocument } from "@loopar/document";
 import { useForm, useFormEvents, FormLayout } from "@loopar/form";
+import { loopar } from "loopar";
+import type definition from "../task.def.ts";
 
 export const config = { hasHistory: false };      // static flags of the entry
 
 export default function TaskForm() {
   const { Document } = useDocument();
-  const { getValue, setValue } = useForm();
+  const { getValue, setValue } = useForm<typeof definition>();
 
   useFormEvents({ afterSave: (r) => loopar.notify(\`Saved \${r.name}\`) });
 
@@ -1208,7 +1253,7 @@ Only flags? \`export const config = {...}; export { DefaultView as default } fro
 
 ## useDocument()
 
-\`\`\`jsx
+\`\`\`tsx
 const { ctrl, Document, name, entity, inModal, onClose, sidebarOpen, handleSetSidebarOpen } = useDocument();
 \`\`\`
 
@@ -1224,7 +1269,17 @@ const { ctrl, Document, name, entity, inModal, onClose, sidebarOpen, handleSetSi
 
 ## useForm()
 
-Form entries wrap react-hook-form. \`useForm()\` returns the form API bound to the controller:
+Form entries wrap react-hook-form. \`useForm()\` returns the form API bound to the controller. Give it the entity's definition and field names and values are type-checked — the same \`.def.ts\` the server builds the model from:
+
+\`\`\`tsx
+import type definition from "../invoice.def.ts";
+
+const { getValue, setValue } = useForm<typeof definition>();
+getValue("status");               // "Draft" | "Sent" | …  — the select's options
+setValue("statsu", "Sent");       // type error: no such field
+\`\`\`
+
+The definition import is type-only (\`import type\`): nothing of the server reaches the browser bundle. Without the generic the hooks stay untyped. An extension's form also takes the extended entity's fields as \`<extends_field>__<field>\`.
 
 | Method | Description |
 |--------|-------------|
@@ -1236,8 +1291,8 @@ Form entries wrap react-hook-form. \`useForm()\` returns the form API bound to t
 | \`validate()\` · \`hasChanges()\` · \`checkChanges()\` | What \`send\` runs before the request |
 | \`form\` | The react-hook-form instance |
 
-\`\`\`jsx
-const { setValue, save } = useForm();
+\`\`\`tsx
+const { setValue, save } = useForm<typeof definition>();
 setValue("status", "Completed");
 save();
 \`\`\`
@@ -1265,7 +1320,7 @@ error:    sendError → saveError → error dialog if nobody handled it
 | \`afterSend\` / \`afterSave\` | \`(response, ctrl, { action })\` | — |
 | \`sendError\` / \`saveError\` | \`(error, ctrl, { action })\` | — |
 
-\`\`\`jsx
+\`\`\`tsx
 useFormEvents({
   validate: ({ start, end }) => start > end && { field: "end", message: "End before start" },
   beforeSave: (values) => values.total > 0 || (loopar.notify("Empty order", "warning"), false),
@@ -1279,12 +1334,12 @@ Listeners live while the view is mounted; inline objects are fine.
 
 ## Actions, handlers and field events
 
-\`\`\`jsx
+\`\`\`tsx
 import { useActions, useHandlers, useFieldEvent, useDocumentConfig } from "@loopar/document";
 
 useActions({ export: <Button onClick={exportCsv}>Export</Button> });   // AppBar buttons
 useHandlers({ approve: (ctrl) => ctrl.send({ action: "approve" }) });  // JSON buttons: data.action = "approve"
-useFieldEvent("customer", "change", (e, ctrl) => ctrl.setValue("discount", 0));
+useFieldEvent<typeof definition>("customer", "change", (e, ctrl) => ctrl.setValue("discount", 0));   // field name checked
 useDocumentConfig({ hasSidebar: false });                              // runtime view flags
 \`\`\`
 
@@ -1296,7 +1351,7 @@ Layout props do the same declaratively: \`<FormLayout actions={{...}} slots={{ t
 
 \`export const config\` carries the entry's static options: view flags (\`canUpdate\`, \`hasSidebar\`, \`hasHeader\`, \`hasHistory\`, \`hasSearchForm\`...), controller options (\`controller\`, \`notRequireChanges\`, \`restoreScroll\`, \`mapDocument\`) and \`overrides\` — methods assigned on the controller instance, the functional way to override a class method:
 
-\`\`\`jsx
+\`\`\`tsx
 export const config = {
   notRequireChanges: true,
   overrides: {
@@ -1313,7 +1368,7 @@ Prefer events and handlers; override only when the built-in behavior must be rep
 
 ## The client \`loopar\` object
 
-\`\`\`jsx
+\`\`\`tsx
 import { loopar } from "loopar";
 \`\`\`
 
@@ -1321,7 +1376,7 @@ import { loopar } from "loopar";
 
 **The** request method — RPC in the literal sense: invoke a controller action as if it were a local function. The URL is always \`POST /{Document}/{action}\`, no matter which workspace you are browsing (the browsing context travels in the signed \`X-Workspace-Token\` header):
 
-\`\`\`jsx
+\`\`\`tsx
 // Simple call
 const stats = await loopar.call("Customer", "stats");
 
@@ -1342,14 +1397,14 @@ Non-public actions require session + permission + CSRF; an action is public only
 
 ### loopar.navigate(path)
 
-\`\`\`jsx
+\`\`\`tsx
 loopar.navigate("/desk/Customer/list");
 loopar.navigate(\`/desk/Customer/update?name=\${name}\`);
 \`\`\`
 
 ### loopar.notify(message, type?)
 
-\`\`\`jsx
+\`\`\`tsx
 loopar.notify("Saved!", "success");
 loopar.notify("Something failed", "error");
 \`\`\`
@@ -1360,7 +1415,7 @@ loopar.notify("Something failed", "error");
 
 Loopar ships shadcn/ui components under the \`@cn\` alias, plus its own element components:
 
-\`\`\`jsx
+\`\`\`tsx
 import { Button } from "@cn/components/ui/button";
 import { Badge } from "@cn/components/ui/badge";
 import { cn } from "@cn/lib/utils";
@@ -1372,8 +1427,8 @@ import { CheckCircle, AlertTriangle } from "lucide-react";
 
 ## Example: Custom Form
 
-\`\`\`jsx
-// client/task-form.jsx
+\`\`\`tsx
+// client/task-form.tsx
 import { useActions } from "@loopar/document";
 import { useForm, useFormEvents, FormLayout } from "@loopar/form";
 import { Button } from "@cn/components/ui/button";

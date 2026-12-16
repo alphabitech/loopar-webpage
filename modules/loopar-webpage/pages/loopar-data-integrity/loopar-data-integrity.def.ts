@@ -58,7 +58,7 @@ Lifecycle rules of submittable records (a submitted invoice can't be edited or d
 - an **empty** connection is stored as \`NULL\` (not \`''\`); required connections keep \`''\` and are reported by the integrity check;
 - on PostgreSQL/MySQL the target rows are read \`FOR SHARE\`: they can't be deleted until the write commits.
 
-\`\`\`js
+\`\`\`ts
 await loopar.db.insertRow("Order", { name: "ORD-1", customer: "Nobody" });
 // ✗ The value Nobody for customer does not exist in Customer Entity
 \`\`\`
@@ -83,7 +83,7 @@ Renaming *entities* (with their tables and references) is a separate operation: 
 
 Raw SQL and direct query-builder writes (\`loopar.db.qx()(table).insert(...)\`) skip the ORM. The framework uses them on purpose (installer, backup restore, tenant migration, child-row cleanup). Code that must bypass the checks for a moment uses:
 
-\`\`\`js
+\`\`\`ts
 import { withoutReferenceChecks } from "loopar";
 await withoutReferenceChecks(() => loopar.db.deleteRow("Customer", "ACME", { force: true }));
 \`\`\`
@@ -104,7 +104,7 @@ await withoutReferenceChecks(() => loopar.db.deleteRow("Customer", "ACME", { for
 
 When a record owns others, its model deletes them first — through their own documents — inside the same transaction:
 
-\`\`\`js
+\`\`\`ts
 import { BaseDocument, loopar, deleteRecords } from "loopar";
 
 export default class Project extends BaseDocument {

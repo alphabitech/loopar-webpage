@@ -72,7 +72,7 @@ For the framework-wide picture — tenant isolation, secret fields, headers, upl
 
 Server-side code reads the authenticated user through \`loopar.currentUser\` (or \`null\` when the request is anonymous):
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 const user = loopar.currentUser;
@@ -90,7 +90,7 @@ console.log(user.name, user.email, user.user_type);
 
 User helpers live on \`loopar.auth\`:
 
-\`\`\`javascript
+\`\`\`ts
 // Fetch a user by id or email
 const user = await loopar.auth.getUser("user@example.com");
 
@@ -245,7 +245,7 @@ bun run mfa-reset <tenant> <user>
 
 ## Custom Login Flows
 
-If an app adds its own way to sign in (a magic link, an SSO provider), open the session with \`completeLogin(user)\` from the auth module's \`mfa.js\` instead of calling \`loopar.auth.login(user)\` directly. \`completeLogin\` returns \`{ session }\`, \`{ mfa_required }\` or \`{ mfa_locked }\`; calling \`login()\` yourself skips the second factor.`,
+If an app adds its own way to sign in (a magic link, an SSO provider), open the session with \`completeLogin(user)\` from the auth module's \`mfa.ts\` instead of calling \`loopar.auth.login(user)\` directly. \`completeLogin\` returns \`{ session }\`, \`{ mfa_required }\` or \`{ mfa_locked }\`; calling \`login()\` yourself skips the second factor.`,
               },
             },
           ],
@@ -287,7 +287,7 @@ Roles are seeded by apps (\`<App> Manager\`, \`<App> User\`, plus \`static roles
 
 ## Checking Permissions
 
-\`\`\`javascript
+\`\`\`ts
 import { PermissionManager } from "loopar";
 
 PermissionManager.can("Customer", "delete", username);    // boolean — allowed at all?
@@ -329,7 +329,7 @@ Ownership (\`scope: own\`) is checked per request on \`__created_by__\` — or o
                 key: "md_auth_actions",
                 value: `Only methods prefixed with \`action\` or \`publicAction\` on a controller are reachable over HTTP. Everything else stays private to the server.
 
-\`\`\`javascript
+\`\`\`ts
 import { BaseController } from "loopar";
 
 export default class InvoiceController extends BaseController {
@@ -350,7 +350,7 @@ export default class InvoiceController extends BaseController {
 
 Permission checks run at the **HTTP action layer** (before your \`action*\` method executes): first the action grant, then — for \`own\`-scoped grants — ownership of the requested record. Lists of the requested document are narrowed the same way; see [Permissions](/permissions). Server-side code that isn't dispatched through a controller — model hooks, installers, scheduled jobs — is trusted and writes directly:
 
-\`\`\`javascript
+\`\`\`ts
 // No permission check here; this is trusted server code
 const doc = await loopar.getDocument("Invoice", name);
 doc.status = "Approved";

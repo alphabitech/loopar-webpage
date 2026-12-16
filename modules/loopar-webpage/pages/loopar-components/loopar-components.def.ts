@@ -86,7 +86,7 @@ Visible texts use the same names in every element:
 | \`items\` | A list, one entry per line | \`list\`, \`steps\`, \`stats\`, \`business_hours\` |
 | \`value\` | Markdown | \`markdown\` |
 
-Each element's definition declares its texts (\`content\` in \`element-definition.js\`): the designer, translations and AI generation all read it from there.
+Each element's definition declares its texts (\`content\` in \`element-definition.ts\`): the designer, translations and AI generation all read it from there.
 `,
           },
         },
@@ -393,7 +393,7 @@ An app can ship its own page elements in \`apps/<app>/elements/\`:
 \`\`\`
 apps/<app>/elements/
 ├── elements.json        # definitions
-└── my-element.jsx       # one component per element (file name = element name with dashes)
+└── my-element.tsx       # one component per element (file name = element name with dashes)
 \`\`\`
 
 \`\`\`json
@@ -485,7 +485,7 @@ The \`collection\` element turns any entity into a public, data-driven listing (
 | \`card_variant\` | \`default\` or \`compact\` |
 | \`empty_message\` | Text when there are no results |
 
-Cards are resolved by convention: a \`<entity>-card.jsx\` component if one exists, otherwise a default card driven by the entity's schema (cover image, title, summary, tags).
+Cards are resolved by convention: a \`<entity>-card.tsx\` component if one exists, otherwise a default card driven by the entity's schema (cover image, title, summary, tags).
 
 ## collection_view — the detail page
 

@@ -32,7 +32,7 @@ Which layout is used, in order:
 | Priority | Layout | How you get it |
 |----------|--------|----------------|
 | 1 | A **Print Format** (the one requested with \`&format=\`, else the entity's default) | Designed in the Print Format Builder |
-| 2 | The app's **\`client/<entity>-print.jsx\`** | Written in React |
+| 2 | The app's **\`client/<entity>-print.tsx\`** | Written in React |
 | 3 | The **automatic format** | Built from the entity's own form structure |
 
 \`&format=standard\` forces 2 or 3. When an entity has several formats, the print view offers a picker, plus the paper size (Letter, Legal, A4) and orientation, remembered per browser.
@@ -57,7 +57,7 @@ Which layout is used, in order:
 
 Server code reads it with \`getCompany()\`:
 
-\`\`\`javascript
+\`\`\`ts
 import { getCompany } from "loopar";
 
 const company = await getCompany();
@@ -123,9 +123,9 @@ Formats are files of the app, so they ship and update with it.
             name: "printing-react",
             value: `## Print in React
 
-When a layout needs logic — totals computed on the fly, different blocks per status — write \`client/<entity>-print.jsx\`:
+When a layout needs logic — totals computed on the fly, different blocks per status — write \`client/<entity>-print.tsx\`:
 
-\`\`\`jsx
+\`\`\`tsx
 import { useDocument } from "@loopar/document";
 import { PrintLayout, LetterheadBlock, LetterheadFooter, formatPrintValue } from "@loopar/print";
 
@@ -160,7 +160,7 @@ export default function InvoicePrint() {
 
 Any record can ask someone **outside the system** — a client, a supplier — to sign a document through a link, without an account.
 
-\`\`\`javascript
+\`\`\`ts
 import { loopar } from "loopar";
 
 // The model class of the core "Signature Request" entity
@@ -188,7 +188,7 @@ Each **Signature Request** keeps: the exact HTML shown and its **SHA-256**, type
 
 ### Hooks on the source record
 
-\`\`\`javascript
+\`\`\`ts
 export default class ServiceAgreement extends BaseDocument {
   async onSignatureSigned(request)   { /* e.g. run a workflow transition */ }
   async onSignatureDeclined(request) { /* notify the owner */ }
