@@ -290,7 +290,7 @@ With the user that will run Loopar (never root):
 
 \`\`\`bash
 curl -fsSL https://bun.sh/install | bash
-git clone https://github.com/alphabit-technology/loopar-framework.git loopar
+git clone https://github.com/alphabitech/loopar-framework.git loopar
 cd loopar
 bun install
 bun run certs email you@example.com   # contact for Let's Encrypt

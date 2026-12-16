@@ -1420,7 +1420,7 @@ You now know how to:
 
 - Explore the [Components Reference](/components)
 - Check the [API Reference](/api-reference)
-- Join our [GitHub community](https://github.com/alphabit-technology/loopar-framework)
+- Join our [GitHub community](https://github.com/alphabitech/loopar-framework)
 
 Happy building! 🚀`,
           },

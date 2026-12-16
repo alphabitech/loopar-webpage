@@ -31,7 +31,7 @@ Unlike conventional frameworks that require extensive configuration and boilerpl
 
 \`\`\`bash
 # Get started in seconds — Bun is the only requirement
-git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+git clone https://github.com/alphabitech/loopar-framework.git my-project
 cd my-project
 bun install
 bun run start
@@ -440,7 +440,7 @@ Loopar supports multiple database engines through its Knex-based data layer:
 
 ### Community & Support
 
-* **GitHub**: [github.com/alphabit-technology/loopar-framework](https://github.com/alphabit-technology/loopar-framework)
+* **GitHub**: [github.com/alphabitech/loopar-framework](https://github.com/alphabitech/loopar-framework)
 * **Issues & Features**: Report bugs or request features on GitHub
 
 > *Loopar is open source and actively maintained. Contributions are welcome!*`,

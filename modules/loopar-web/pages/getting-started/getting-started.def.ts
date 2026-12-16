@@ -26,7 +26,7 @@ Loopar needs only [Bun](https://bun.sh) 1.4+:
 
 \`\`\`bash
 curl -fsSL https://bun.sh/install | bash        # if you don't have Bun yet
-git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+git clone https://github.com/alphabitech/loopar-framework.git my-project
 cd my-project
 bun install
 bun run start
@@ -125,7 +125,7 @@ Install it with the user that runs Loopar — never with \`sudo\`. See [bun.sh](
 ## Install from Git
 
 \`\`\`bash
-git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+git clone https://github.com/alphabitech/loopar-framework.git my-project
 cd my-project
 bun install
 \`\`\`
@@ -648,7 +648,7 @@ Create → Install wizard → Build your apps → Assign a domain → Live (http
 ## Step 1: Install and Build
 
 \`\`\`bash
-git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+git clone https://github.com/alphabitech/loopar-framework.git my-project
 cd my-project
 bun install
 bun run certs email you@example.com     # contact for Let's Encrypt
@@ -920,7 +920,7 @@ The sidebar groups modules **by app** (the rail on the left); each app can have 
 
 ## Join the Community
 
-- ⭐ Star us on [GitHub](https://github.com/alphabit-technology/loopar-framework)
+- ⭐ Star us on [GitHub](https://github.com/alphabitech/loopar-framework)
 - 🐛 Report issues or request features
 - 🤝 Contribute to the project
 

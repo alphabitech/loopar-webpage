@@ -1575,7 +1575,7 @@ export default defineEntity({
                       element: MARKDOWN,
                       data: {
                         value: `\`\`\`bash
-git clone https://github.com/alphabit-technology/loopar-framework.git my-project
+git clone https://github.com/alphabitech/loopar-framework.git my-project
 cd my-project && bun install
 \`\`\``,
                         label: "Step 1 panel code",
@@ -1745,7 +1745,7 @@ bun run start   # run again anytime
                       element: LINK,
                       data: {
                         label: "CTA github",
-                        to: "https://github.com/alphabit-technology/loopar-framework",
+                        to: "https://github.com/alphabitech/loopar-framework",
                         variant: "default",
                         size: "lg",
                         _target: "blank",
