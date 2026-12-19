@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "loopar-webpage",
-    "version": "2.10.0"
+    "version": "2.10.13"
   },
   "documents": {
     "Builder:Page Builder": {
@@ -16,7 +16,7 @@
     "App:loopar-webpage": {
       "name": "loopar-webpage",
       "description": "Loopar WebPage",
-      "version": "2.10.0",
+      "version": "2.10.13",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Infinity",
       "is_template": 0,
@@ -517,11 +517,11 @@
     "Page Builder:Loopar Introduction": {
       "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-introduction"
     },
-    "Page Builder:Loopar Home": {
-      "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-home"
-    },
     "Page Builder:Loopar Concepts": {
       "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-concepts"
+    },
+    "Page Builder:Loopar Home": {
+      "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/loopar-home"
     },
     "Page Builder:Getting Started": {
       "__root__": "/apps/loopar-webpage/modules/loopar-web/pages/getting-started"

@@ -1,24 +1,27 @@
 // The entity's definition, written by the Loopar designer.
 export default defineEntity({
-  __document_status__: "Active",
-  id: "19",
   name: "Loopar Concepts",
   module: "loopar-web",
+  enable_history: 0,
+  enable_comments: 0,
+  share_accept: "",
   doc_structure: [
     {
+      node: "concepts_menu_content",
       element: MENU_CONTENT,
-      data: { key: "concepts_menu_content", id: "concepts_menu_content", name: "concepts_menu_content" },
+      data: {},
       elements: [
         {
+          node: "md_overview",
           element: MARKDOWN,
           data: {
             label: "Overview",
-            key: "md_overview",
             id: "overview",
-            name: "md_overview",
             value: `# Concepts Overview
 
 Loopar is a **meta-framework** — a framework that can build itself. At its core lies a powerful concept: **Entity**, the master builder that creates other builders.
+
+
 
 ---
 
@@ -44,15 +47,17 @@ Traditional frameworks require you to write code for every model, view, and cont
 
 ## Core Concepts
 
-| Concept | Description |
-|---------|-------------|
-| **Entity** | The master builder — defines data models and generates everything |
-| **Builder** | Specialized entity types (Page, View, Form, Controller) |
-| **App** | A self-contained application package |
-| **Module** | Groups related entities within an app |
-| **Document** | A data-centric entity (stored in database) |
-| **Page** | A presentation-centric entity (web pages) |
-| **Component** | UI elements used in drag-and-drop design |
+
+| Concept       | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| **Entity**    | The master builder — defines data models and generates everything |
+| **Builder**   | Specialized entity types (Page, View, Form, Controller)           |
+| **App**       | A self-contained application package                              |
+| **Module**    | Groups related entities within an app                             |
+| **Document**  | A data-centric entity (stored in database)                        |
+| **Page**      | A presentation-centric entity (web pages)                         |
+| **Component** | UI elements used in drag-and-drop design                          |
+
 
 ---
 
@@ -65,36 +70,37 @@ What makes Loopar unique is that **Entity is built using Entity**. The system bo
 3. Builders create specific model types (Pages, Forms, Views)
 4. You use Builders to create your application
 
-This means you can extend Loopar using Loopar itself.`,
+This means you can extend Loopar using Loopar itself.
+
+`,
           },
         },
         {
+          node: "md_entity",
           element: MARKDOWN,
           data: {
             label: "Entity",
-            key: "md_entity",
             id: "entity",
-            name: "md_entity",
             value: `# Entity
 
 **Entity** is the foundational concept in Loopar. It's the master builder that defines data models and automatically generates all the code needed to work with them.
 
----
+***
 
 ## What Entity Creates
 
 When you define an Entity, Loopar automatically generates:
 
-| Generated | Description |
-|-----------|-------------|
-| **Definition** | \`<entity>.def.ts\` — the entity as code: its metadata and its elements |
-| **Database Table** | With proper schema, kept in sync with the definition on every tenant |
-| **Model Class** | \`BaseDocument\` subclass, typed from the definition, with hooks & validations |
-| **Controller** | \`BaseController\` subclass dispatching the actions |
-| **HTTP Actions** | list, view, create, update, delete... under \`/api\` and \`/desk\` |
-| **Form & List** | React form with every field rendered, list and grid views with search, filters and pagination |
+| Generated          | Description                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| **Definition**     | \`<entity>.def.ts\` — the entity as code: its metadata and its elements                         |
+| **Database Table** | With proper schema, kept in sync with the definition on every tenant                          |
+| **Model Class**    | \`BaseDocument\` subclass, typed from the definition, with hooks & validations                  |
+| **Controller**     | \`BaseController\` subclass dispatching the actions                                             |
+| **HTTP Actions**   | list, view, create, update, delete... under \`/api\` and \`/desk\`                                |
+| **Form & List**    | React form with every field rendered, list and grid views with search, filters and pagination |
 
----
+***
 
 ## Entity Structure
 
@@ -243,63 +249,63 @@ export default function CustomerForm() {
 }
 \`\`\`
 
----
+***
 
 ## Entity Types
 
-| Type | \`is_single\` | Description |
-|------|-------------|-------------|
-| **Document** | \`0\` | Multiple records (customers, products) |
-| **Single** | \`1\` | One record only (settings, config) |
+| Type         | \`is_single\` | Description                            |
+| ------------ | ----------- | -------------------------------------- |
+| **Document** | \`0\`         | Multiple records (customers, products) |
+| **Single**   | \`1\`         | One record only (settings, config)     |
 
----
+***
 
 ## Naming
 
 By default a record's \`name\` is what the user types. Set **Naming series** on the entity (Model tab) to number new records automatically:
 
-| Pattern | Names |
-|---------|-------|
-| \`CLI-.####\` | \`CLI-0001\`, \`CLI-0002\` … |
+| Pattern             | Names                                              |
+| ------------------- | -------------------------------------------------- |
+| \`CLI-.####\`         | \`CLI-0001\`, \`CLI-0002\` …                           |
 | \`INV-.YYYY.-.#####\` | \`INV-2026-00001\` — the counter restarts every year |
 
 Parts are separated by dots: \`#…\` is the counter (its length is the zero padding, exactly one per pattern), \`YYYY\`, \`YY\`, \`MM\` and \`DD\` insert the date, anything else is literal text. Each distinct prefix keeps its own counter in the **Naming Series** entity, so date parts give periodic resets for free. A series added to an entity that already has records continues after the highest name in use. The number is taken only after validation passes, so a rejected save doesn't burn one.
 
----
+***
 
 ## List Views
 
 Every document entity gets a **List** and a **Grid** view (\`Default List View\` picks the one that opens). Entities with an active [workflow](/workflows) also get a **Kanban** board. List state — filters, search and page — lives in the URL (\`/desk/Customer/list?status=Open&page=2\`), so any list can be bookmarked or shared.
 
----
+***
 
 ## Renaming an Entity
 
 Entity names are unique per tenant and are the identity everywhere: folder, files, table and every stored reference. **Rename** (in the entity's form) moves all of them together — the folder and files, class names, references in every app's definitions, the table and every column that stores the entity name. The database part is recorded in \`apps/<app>/renames.json\` and replayed on every tenant when the app is updated. Names written in your own code (\`getDocument("Old")\`) are reported for you to review, never rewritten.
 
----
+***
 
 ## Document vs Single
 
 **Document** entities store multiple records:
-- Customer, Product, Order, Invoice
-- Have list views with pagination
-- CRUD operations on individual records
+
+* Customer, Product, Order, Invoice
+* Have list views with pagination
+* CRUD operations on individual records
 
 **Single** entities store only one record:
-- System Settings, Company Info, App Config
-- No list view, direct access to the form
-- Perfect for configuration data
-`,
+
+* System Settings, Company Info, App Config
+* No list view, direct access to the form
+* Perfect for configuration data`,
           },
         },
         {
+          node: "md_builders",
           element: MARKDOWN,
           data: {
             label: "Builders",
-            key: "md_builders",
             id: "builders",
-            name: "md_builders",
             value: `# Builders
 
 **Builders** are specialized entities designed to create specific types of models. While Entity is the general-purpose builder, each Builder is optimized for a particular use case.
@@ -433,12 +439,11 @@ Public forms that store their submissions in an entity with real columns, protec
           },
         },
         {
+          node: "md_app",
           element: MARKDOWN,
           data: {
             label: "App",
-            key: "md_app",
             id: "app",
-            name: "md_app",
             value: `# App
 
 **App** is Loopar's packaging system. An App is a self-contained application that bundles modules, entities, pages, and assets into an installable unit.
@@ -591,12 +596,11 @@ All entities you create are linked to the app through their module.`,
           },
         },
         {
+          node: "md_module",
           element: MARKDOWN,
           data: {
             label: "Module",
-            key: "md_module",
             id: "module",
-            name: "md_module",
             value: `# Module
 
 **Module** is Loopar's organizational unit. Modules group related entities within an app, providing logical separation and structure.
@@ -680,12 +684,11 @@ Modules you can't reach (no permission on any of their entities) are hidden.
           },
         },
         {
+          node: "md_fields",
           element: MARKDOWN,
           data: {
             label: "Fields & Components",
-            key: "md_fields",
             id: "fields",
-            name: "md_fields",
             value: `# Fields & Components
 
 In Loopar, fields and UI components are the same thing: **elements**. Form elements store data; layout and design elements shape the page. The full catalogue, with every property, is on the [Components](/components) page.
@@ -792,12 +795,11 @@ Common properties in an element's \`data\`:
           },
         },
         {
+          node: "md_lifecycle",
           element: MARKDOWN,
           data: {
             label: "Lifecycle Hooks",
-            key: "md_lifecycle",
             id: "lifecycle",
-            name: "md_lifecycle",
             value: `# Lifecycle Hooks
 
 Loopar provides hooks at key points in a document's lifecycle. Use these to add custom business logic.
@@ -957,12 +959,11 @@ Client hooks are for UX (early feedback, navigation); the server hooks remain th
           },
         },
         {
+          node: "md_client_server",
           element: MARKDOWN,
           data: {
             label: "Client vs Server",
-            key: "md_client_server",
             id: "client-server",
-            name: "md_client_server",
             value: `# Client vs Server
 
 Loopar separates client-side and server-side code clearly. Understanding this separation is key to extending the framework.
@@ -1088,12 +1089,11 @@ The \`.def.ts\` is read by both sides: the server builds the model from it, and 
           },
         },
         {
+          node: "md_multitenant",
           element: MARKDOWN,
           data: {
             label: "Multi-Tenant",
-            key: "md_multitenant",
             id: "multitenant",
-            name: "md_multitenant",
             value: `# Multi-Tenant Architecture
 
 Loopar runs many isolated sites — **tenants** — from a single codebase and a **single process**.
@@ -1210,13 +1210,12 @@ With no db config, the tenant runs on zero-config SQLite (\`sites/<tenant>/datab
           },
         },
         {
+          node: "md_api",
           element: MARKDOWN,
           data: {
             label: "API & Routes",
-            key: "md_api",
             id: "api",
-            name: "md_api",
-            value: `# API & Routes
+            value: `# API &amp; Routes
 
 Every URL in Loopar follows one convention — the action comes from the **path**, not from the HTTP verb:
 
@@ -1224,14 +1223,16 @@ Every URL in Loopar follows one convention — the action comes from the **path*
 /{workspace}/{Entity}/{action}
 \`\`\`
 
-| Workspace | Purpose |
-|-----------|---------|
-| *(none)* / \`web\` | Public website pages |
-| \`desk\` | Admin UI (login required) |
-| \`api\` | JSON responses (login required, except public actions) |
-| \`portal\` | Authenticated end-user app (customers, members) |
-| \`kiosk\` | The website's pages without the site navigation, for shared devices (\`/kiosk/<page>\`) |
-| \`auth\` | Login / register / recovery |
+
+| Workspace        | Purpose                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| *(none)* / \`web\` | Public website pages                                                                  |
+| \`desk\`           | Admin UI (login required)                                                             |
+| \`api\`            | JSON responses (login required, except public actions)                                |
+| \`portal\`         | Authenticated end-user app (customers, members)                                       |
+| \`kiosk\`          | The website's pages without the site navigation, for shared devices (\`/kiosk/<page>\`) |
+| \`auth\`           | Login / register / recovery                                                           |
+
 
 ---
 
@@ -1239,17 +1240,19 @@ Every URL in Loopar follows one convention — the action comes from the **path*
 
 For an entity named \`Customer\`, these inherited actions are available:
 
-| URL | Action |
-|-----|--------|
-| \`/api/Customer/list\` | Paginated rows (JSON) |
-| \`/api/Customer/view?name=X\` | Single record |
-| \`/api/Customer/create\` | Create (POST fields as body) |
-| \`/api/Customer/update?name=X\` | Update (POST fields as body) |
-| \`/api/Customer/delete?name=X\` | Delete |
-| \`/api/Customer/bulkDelete\` | Delete many (\`names\` in body) |
-| \`/api/Customer/transition?name=X\` | Run a [workflow](/workflows) transition (\`{ action, values }\`) |
-| \`/desk/Customer/print?name=X\` | Printable view ([print formats](/printing)) |
-| \`/desk/Customer/history?documentName=X\` | Audit trail and comments |
+
+| URL                                     | Action                                                         |
+| --------------------------------------- | -------------------------------------------------------------- |
+| \`/api/Customer/list\`                    | Paginated rows (JSON)                                          |
+| \`/api/Customer/view?name=X\`             | Single record                                                  |
+| \`/api/Customer/create\`                  | Create (POST fields as body)                                   |
+| \`/api/Customer/update?name=X\`           | Update (POST fields as body)                                   |
+| \`/api/Customer/delete?name=X\`           | Delete                                                         |
+| \`/api/Customer/bulkDelete\`              | Delete many (\`names\` in body)                                  |
+| \`/api/Customer/transition?name=X\`       | Run a [workflow](/workflows) transition (\`{ action, values }\`) |
+| \`/desk/Customer/print?name=X\`           | Printable view ([print formats](/printing))                    |
+| \`/desk/Customer/history?documentName=X\` | Audit trail and comments                                       |
+
 
 The same actions under \`/desk/...\` render the admin UI instead of JSON.
 
@@ -1284,7 +1287,7 @@ export default class CustomerController extends BaseController {
 }
 \`\`\`
 
-> The URL segment is the **literal method name without the \`action\` prefix** — \`actionSendWelcomeEmail\` → \`/api/Customer/sendWelcomeEmail\`. There is no kebab-case conversion. Use \`publicAction*\` for endpoints that must work without login.
+> The URL segment is the **literal method name without the** \`action\` **prefix** — \`actionSendWelcomeEmail\` → \`/api/Customer/sendWelcomeEmail\`. There is no kebab-case conversion. Use \`publicAction*\` for endpoints that must work without login.
 
 ### Between apps (server side)
 
@@ -1314,11 +1317,13 @@ const r = await loopar.call("Customer", "sendWelcomeEmail", {
 
 Pages get their own routes automatically:
 
-| Page Name | Route |
-|-----------|-------|
+
+| Page Name  | Route       |
+| ---------- | ----------- |
 | \`homepage\` | \`/homepage\` |
 | \`about-us\` | \`/about-us\` |
-| \`contact\` | \`/contact\` |
+| \`contact\`  | \`/contact\`  |
+
 
 ---
 
@@ -1326,23 +1331,24 @@ Pages get their own routes automatically:
 
 Internal desk routes follow the same \`Entity/action\` pattern:
 
-| Route | View |
-|-------|------|
-| \`/desk/Customer/list\` | List view |
-| \`/desk/Customer/create\` | New record form |
+
+| Route                          | View             |
+| ------------------------------ | ---------------- |
+| \`/desk/Customer/list\`          | List view        |
+| \`/desk/Customer/create\`        | New record form  |
 | \`/desk/Customer/update?name=X\` | Edit record form |
-| \`/desk/Customer/view?name=X\` | Read-only view |
+| \`/desk/Customer/view?name=X\`   | Read-only view   |
+
 
 List URLs carry their whole state — \`/desk/Customer/list?status=Open&city=Boston&page=2\` — so they can be shared and bookmarked.`,
           },
         },
         {
+          node: "md_database",
           element: MARKDOWN,
           data: {
             label: "Database",
-            key: "md_database",
             id: "database",
-            name: "md_database",
             value: `# Database
 
 Loopar uses a Knex-powered data layer to support multiple database backends. The schema is generated automatically from your entity definitions.
@@ -1487,12 +1493,11 @@ Each tenant can even use a different database type. SQLite is the zero-config de
           },
         },
         {
+          node: "md_history_comments",
           element: MARKDOWN,
           data: {
             label: "History & Comments",
-            key: "md_history_comments",
             id: "history-comments",
-            name: "md_history_comments",
             value: `# History & Comments
 
 Any entity can carry an **audit trail** and a **comment thread** — enable them with two switches on the entity definition:
@@ -1549,12 +1554,11 @@ await loopar.comments.add({
           },
         },
         {
+          node: "md_theming",
           element: MARKDOWN,
           data: {
             label: "Theming",
-            key: "md_theming",
             id: "theming",
-            name: "md_theming",
             value: `# Theming
 
 Loopar uses Tailwind CSS with CSS variables for a flexible theming system. Themes can be changed dynamically without rebuilds.
@@ -1686,57 +1690,60 @@ function ThemeToggle() {
           },
         },
         {
+          node: "md_glossary",
           element: MARKDOWN,
           data: {
             label: "Glossary",
-            key: "md_glossary",
             id: "glossary",
-            name: "md_glossary",
             value: `# Glossary
 
 Quick reference for Loopar terminology.
 
 ---
 
-| Term | Definition |
-|------|------------|
-| **Entity** | The core model definition that generates database tables, APIs, and UI |
-| **Definition** | \`<entity>.def.ts\` — an entity, page or form as code; its only source |
-| **Format** | What a field stores (\`int\`, \`currency\`, \`email\`…): its column, check and print |
-| **Builder** | Specialized entity type for creating specific model types |
-| **App** | Self-contained application package with modules and entities |
-| **Module** | Organizational unit that groups related entities |
-| **Document** | Instance of an entity (a record in the database) |
-| **Single** | Entity type that stores only one record (for settings/config) |
-| **Tenant** | Independent site with own database and configuration |
-| **Desk** | The admin interface for managing entities and data |
-| **Component** | UI element used in drag-and-drop design |
-| **Field** | Data attribute defined in an entity |
-| **Hook** | Lifecycle callback (beforeSave, afterSave, etc.) |
-| **Model** | Server-side class of an entity (\`<entity>.ts\`): its hooks and business logic |
-| **Controller** | Server-side class exposing HTTP actions (\`<entity>-controller.ts\`) |
-| **Entity API** | Functions an entity offers other apps (\`<entity>.api.ts\`, \`loopar.api()\`) |
-| **Action** | Custom API endpoint defined in a controller |
-| **Connection** | A \`connection\` field — a reference to records of another entity |
-| **Form Table** | \`form_table\` element holding child records (one-to-many) |
-| **Core** | The single process that serves every tenant |
-| **Workflow** | States and transitions of an entity, as data |
-| **Desk Page** | A Desk-only page; can be an app's home |
-| **Print Format** | A designed printable layout for an entity |
-| **Supervisor** | Loopar's own process manager — keeps the core alive, one per project |
-| **Edge** | The core's built-in front door: domains on :80/:443 and automatic HTTPS |
+
+| Term             | Definition                                                                     |
+| ---------------- | ------------------------------------------------------------------------------ |
+| **Entity**       | The core model definition that generates database tables, APIs, and UI         |
+| **Definition**   | \`<entity>.def.ts\` — an entity, page or form as code; its only source           |
+| **Format**       | What a field stores (\`int\`, \`currency\`, \`email\`…): its column, check and print |
+| **Builder**      | Specialized entity type for creating specific model types                      |
+| **App**          | Self-contained application package with modules and entities                   |
+| **Module**       | Organizational unit that groups related entities                               |
+| **Document**     | Instance of an entity (a record in the database)                               |
+| **Single**       | Entity type that stores only one record (for settings/config)                  |
+| **Tenant**       | Independent site with own database and configuration                           |
+| **Desk**         | The admin interface for managing entities and data                             |
+| **Component**    | UI element used in drag-and-drop design                                        |
+| **Field**        | Data attribute defined in an entity                                            |
+| **Hook**         | Lifecycle callback (beforeSave, afterSave, etc.)                               |
+| **Model**        | Server-side class of an entity (\`<entity>.ts\`): its hooks and business logic   |
+| **Controller**   | Server-side class exposing HTTP actions (\`<entity>-controller.ts\`)             |
+| **Entity API**   | Functions an entity offers other apps (\`<entity>.api.ts\`, \`loopar.api()\`)      |
+| **Action**       | Custom API endpoint defined in a controller                                    |
+| **Connection**   | A \`connection\` field — a reference to records of another entity                |
+| **Form Table**   | \`form_table\` element holding child records (one-to-many)                       |
+| **Core**         | The single process that serves every tenant                                    |
+| **Workflow**     | States and transitions of an entity, as data                                   |
+| **Desk Page**    | A Desk-only page; can be an app's home                                         |
+| **Print Format** | A designed printable layout for an entity                                      |
+| **Supervisor**   | Loopar's own process manager — keeps the core alive, one per project           |
+| **Edge**         | The core's built-in front door: domains on :80/:443 and automatic HTTPS        |
+
 
 ---
 
 ## Common Patterns
 
-| Pattern | Example |
-|---------|---------|
-| Entity name | \`Customer\`, \`Sales Invoice\`, \`Stock Entry\` |
-| Field name | \`customer_name\`, \`total_amount\`, \`is_active\` |
-| Module name | \`core\`, \`sales\`, \`inventory\` |
-| App name | \`my-crm\`, \`loopar\`, \`hr-management\` |
-| Route | \`/desk/Customer/list\`, \`/api/Customer\` |
+
+| Pattern     | Example                                      |
+| ----------- | -------------------------------------------- |
+| Entity name | \`Customer\`, \`Sales Invoice\`, \`Stock Entry\`   |
+| Field name  | \`customer_name\`, \`total_amount\`, \`is_active\` |
+| Module name | \`core\`, \`sales\`, \`inventory\`                 |
+| App name    | \`my-crm\`, \`loopar\`, \`hr-management\`          |
+| Route       | \`/desk/Customer/list\`, \`/api/Customer\`       |
+
 
 ---
 
@@ -1744,22 +1751,25 @@ Quick reference for Loopar terminology.
 
 All the code is TypeScript, run directly by Bun.
 
-| File | Purpose |
-|------|--------|
-| \`<name>.def.ts\` | Definition of an entity, page, form, report or controller (written by the designer) |
-| \`<name>.ts\` | Model — server-side logic |
-| \`<name>-controller.ts\` | Controller — HTTP actions |
-| \`<name>.api.ts\` | Functions other apps call (\`loopar.api()\`) |
-| \`client/*.tsx\` | Client-side React views |
-| \`installer.json\` / \`installer.ts\` | App manifest / install logic |
-| \`config.json\` | Tenant configuration (\`sites/<tenant>/\`) |`,
+
+| File                              | Purpose                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------- |
+| \`<name>.def.ts\`                   | Definition of an entity, page, form, report or controller (written by the designer) |
+| \`<name>.ts\`                       | Model — server-side logic                                                           |
+| \`<name>-controller.ts\`            | Controller — HTTP actions                                                           |
+| \`<name>.api.ts\`                   | Functions other apps call (\`loopar.api()\`)                                          |
+| \`client/*.tsx\`                    | Client-side React views                                                             |
+| \`installer.json\` / \`installer.ts\` | App manifest / install logic                                                        |
+| \`config.json\`                     | Tenant configuration (\`sites/<tenant>/\`)                                            |
+
+
+`,
           },
         },
       ],
-      imageProps: {},
-      style: {},
     },
   ],
-  __ENTITY__: "Page Builder",
   seo: "{\"title\":\"Core Concepts: Entities, Apps & Builders | Loopar Docs\",\"description\":\"Entities, builders, apps and modules, fields, lifecycle hooks, multi-tenancy, routes, database, history and theming — how Loopar fits together.\",\"image\":\"/assets/public/og-loopar.jpg\"}",
+  __version__: 22,
+  __ENTITY__: "Page Builder",
 });
