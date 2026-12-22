@@ -212,7 +212,7 @@ bun run serve               # boot the core headless, in the configured mode
 bun run restart             # restart the core
 bun run stop                # stop the core
 bun run logs                # tail every process (bun run logs loopar-core for one)
-bun run startup             # boot service: start Loopar after a reboot (run once)
+bun run supervisor install  # systemd / launchd keep it running: after a reboot, or if it dies (run once)
 bun run kill                # stop everything, supervisor included
 \`\`\`
 
@@ -296,7 +296,7 @@ bun install
 bun run certs email you@example.com   # contact for Let's Encrypt
 bun run build
 bun run prod          # production mode + boot (the edge takes :80/:443)
-bun run startup       # survive reboots — run the sudo lines it prints
+bun run supervisor install   # once: systemd keeps it running (reboots, crashes)
 \`\`\`
 
 ### 3. Create the tenant

@@ -2,7 +2,7 @@
 
 import {PageController} from 'loopar';
 
-export default class LooparDeskPagesController extends PageController {
+export default class LooparDashboardsController extends PageController {
     constructor(props){
         super(props);
     }

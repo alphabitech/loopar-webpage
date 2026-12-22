@@ -1,7 +1,7 @@
 {
   "App": {
     "name": "loopar-webpage",
-    "version": "2.10.13"
+    "version": "2.11.0"
   },
   "documents": {
     "Builder:Page Builder": {
@@ -16,7 +16,7 @@
     "App:loopar-webpage": {
       "name": "loopar-webpage",
       "description": "Loopar WebPage",
-      "version": "2.10.13",
+      "version": "2.11.0",
       "autor": "alfredrz2012@gmail.com",
       "icon": "Infinity",
       "is_template": 0,
@@ -189,8 +189,8 @@
         {
           "parent_document": "App",
           "name": "VX6CJMTA8NPHSRO",
-          "page": "Loopar Desk Pages",
-          "link": "Desk Pages",
+          "page": "Loopar Dashboards",
+          "link": "Dashboards",
           "parent_menu": "Build",
           "document_parent_name": null,
           "router_only": 0,
@@ -482,8 +482,8 @@
     "Page Builder:Loopar Computed Fields": {
       "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-computed-fields"
     },
-    "Page Builder:Loopar Desk Pages": {
-      "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-desk-pages"
+    "Page Builder:Loopar Dashboards": {
+      "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-dashboards"
     },
     "Page Builder:Loopar Authentication": {
       "__root__": "/apps/loopar-webpage/modules/loopar-webpage/pages/loopar-authentication"

@@ -410,9 +410,9 @@ export default class LoginController extends BaseController {
 
 ---
 
-### Desk Page Builder
+### Dashboard Builder
 
-Desk-only pages: an app's **home** in the Desk and any other internal page, built by dragging shortcuts, number cards, quick lists, module cards and charts. See [Desk Pages & Dashboards](/desk-pages).
+The dashboards an app ships — its **home** in the Desk and any other — built by dragging shortcuts, number cards, quick lists, module cards and charts. People can also create their own from any module page, without touching the app. See [Dashboards](/dashboards).
 
 ### Print Format Builder
 
@@ -433,7 +433,7 @@ Public forms that store their submissions in an entity with real columns, protec
 | Display existing data | **View Builder** |
 | Standalone form | **Form Builder** |
 | Custom API endpoints | **Controller Builder** |
-| App home / internal page in the Desk | **Desk Page Builder** |
+| App home / dashboard shipped with the app | **Dashboard Builder** |
 | Printable document | **Print Format Builder** |
 | Public form with its own table | **Contact Form Builder** |`,
           },
@@ -629,7 +629,7 @@ A Module is like a folder that contains related functionality:
 │   │   └── invoice/
 │   ├── pages/               # Page Builder pages
 │   ├── forms/               # Form Builder forms
-│   ├── desk-pages/          # Desk pages (app home, dashboards)
+│   ├── dashboards/          # Dashboard Builder dashboards (app home…)
 │   └── print-formats/       # Print formats
 └── inventory/               # Inventory module
     └── entities/
@@ -642,20 +642,20 @@ A Module is like a folder that contains related functionality:
 
 ## Module in the Desk
 
-The Desk sidebar is organized **by app**: a rail of app icons (with short labels) on the left, and the selected app's modules and their entities next to it. Each app can open on its own home page, built with the [Desk Page Builder](/desk-pages).
+The logo in the top bar opens every app; the sidebar lists the modules of the active one, under its **Home** (a [dashboard](/dashboards) of the app, or its modules as cards when it has none).
 
-\`\`\`
-┌────┬──────────────────────────┐
-│ ◉  │  Sales            ▾      │
-│CRM │  ▼ Customers             │
-│    │      Customer            │
-│ ◎  │      Customer Contact    │
-│Sale│  ▼ Quotes                │
-│    │      Quote               │
-│ ◎  │      Quote Template      │
-│Core│                          │
-└────┴──────────────────────────┘
-\`\`\`
+A module opens as **one page** with everything the user can reach in it, as cards sorted by what they are for:
+
+| Section | Holds |
+|---------|-------|
+| **Dashboards** | The app's own and the ones people created in the module |
+| **Records** | Entities and contact forms, the most connected first |
+| **Settings** | Single entities |
+| **Pages and reports** | Pages, views, forms and reports |
+| *Submodules* | One section per submodule |
+| **Development** | Child tables, controllers, print formats… — folded, for the Administrator only, and hidden under the production lock |
+
+There are no tabs or pages to move through, and the search box looks through all of it. A module that holds a single document opens it directly.
 
 Modules you can't reach (no permission on any of their entities) are hidden.
 
@@ -766,7 +766,7 @@ Structure the page (no database storage):
 | **Components** | \`banner\`, \`feature_card\`, \`review\`, \`contact_form\`, \`particles\`, \`booking\`, \`accordion\` / \`accordion_item\`, \`steps\`, \`stats\`, \`pricing_plan\`, \`business_hours\`, \`contact_links\`, \`whatsapp_button\` |
 | **Data** | \`collection\` / \`collection_view\`, \`entity\`, \`form\`, \`related_list\` |
 
-Apps add their own elements (the control app's \`stripe_plans\`, for example). Two more groups are offered only by their own builders: **print** elements (Print Format Builder) and **desk** elements (Desk Page Builder). Page SEO is not an element: it is a section of the Page Builder.
+Apps add their own elements (the control app's \`stripe_plans\`, for example). Two more groups are offered only by their own builders: **print** elements (Print Format Builder) and **dashboard** elements (dashboards). Page SEO is not an element: it is a section of the Page Builder.
 
 ---
 
@@ -1725,7 +1725,7 @@ Quick reference for Loopar terminology.
 | **Form Table**   | \`form_table\` element holding child records (one-to-many)                       |
 | **Core**         | The single process that serves every tenant                                    |
 | **Workflow**     | States and transitions of an entity, as data                                   |
-| **Desk Page**    | A Desk-only page; can be an app's home                                         |
+| **Dashboard**    | A Desk page of figures, lists and charts; can be an app's home                 |
 | **Print Format** | A designed printable layout for an entity                                      |
 | **Supervisor**   | Loopar's own process manager — keeps the core alive, one per project           |
 | **Edge**         | The core's built-in front door: domains on :80/:443 and automatic HTTPS        |

@@ -69,7 +69,9 @@ bun run logs loopar-core    # tail one process
 ## Operations
 
 \`\`\`bash
-bun run startup                     # boot service: start Loopar after a reboot (run once on a server)
+bun run supervisor                  # is it running, and does systemd / launchd keep it alive?
+bun run supervisor install          # hand it over to them (run once on a server)
+bun run supervisor uninstall        # take it back
 bun run backup ...                  # tenant backups — see the Backups page
 bun run admin-reset <site> [email]  # create the Administrator or give it a temporary password
 bun run mfa-reset <site> <user>     # turn 2FA off for a user who lost their phone and codes
@@ -89,7 +91,7 @@ bun run activate            # promote build/staging to a new live release (fast 
 \`\`\`bash
 bun run test                # unit + integration
 bun run test:unit           # pure modules only
-bun run typecheck           # TypeScript check (server + client)
+bun run check               # TypeScript check (server + client)
 \`\`\`
 
 Every command also works as \`bun bin/cli/index.js <command>\`; \`bun bin/cli/index.js help\` lists them.

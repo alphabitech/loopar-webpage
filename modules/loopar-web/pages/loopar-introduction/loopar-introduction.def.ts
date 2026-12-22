@@ -170,7 +170,7 @@ All three modes work together seamlessly in the same project.`,
 ### Built-in Business Features
 
 * **Workflows & Kanban**: States and transitions as data, with role checks and a board view
-* **Desk Pages & Dashboards**: App home pages and charts built by drag and drop
+* **Dashboards**: App homes and boards of figures, lists and charts, built by drag and drop
 * **Printing & E-signatures**: Designed print formats with letterheads; documents signed through a link
 * **Security**: Roles and per-record scopes, 2FA, social login, anti-spam for public forms
 * **Operations**: Scheduled jobs, encrypted backups to S3/SFTP/WebDAV/Google Drive, a built-in Debugger`,

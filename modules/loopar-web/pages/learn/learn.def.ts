@@ -709,7 +709,7 @@ export default class TaskController extends BaseController {
 3. Try setting a past due date → Error!
 4. Create a task, then set status to Completed → \`completed_date\` auto-fills
 
-Optionally run \`bun run typecheck\`: it checks your model and view against the definition.
+Optionally run \`bun run check\`: it checks your model and view against the definition.
 
 ### Test Controller Actions
 

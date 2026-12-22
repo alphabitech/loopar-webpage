@@ -84,8 +84,8 @@ Nothing else is needed to run in production: Loopar keeps its core alive with it
 | SQLite | Built into Bun (\`bun:sqlite\`) | Development & small deployments |
 | PostgreSQL | Built into Bun (\`Bun.SQL\`) | Advanced features & scalability |
 | MySQL / MariaDB | \`mysql2\` | Production environments |
-| SQL Server | \`tedious\` | Microsoft-based infrastructure |
-| Oracle | \`oracledb\` | Enterprise Oracle environments |
+| SQL Server | \`tedious\` (add it: \`bun add tedious\`) | Microsoft-based infrastructure |
+| Oracle | \`oracledb\` (add it: \`bun add oracledb\`) | Enterprise Oracle environments |
 
 ---
 
@@ -678,10 +678,10 @@ bun run certs
 ## Step 4: Survive Reboots
 
 \`\`\`bash
-bun run startup
+bun run supervisor install
 \`\`\`
 
-On Linux it writes a systemd unit and prints the two \`sudo\` lines that install it — the only commands that ever need root.
+Run it once per server. It hands Loopar's supervisor over to systemd (launchd on macOS), which starts it with the machine and again if it dies. It uses \`sudo\` for that, and the sites are down for a few seconds. \`bun run supervisor\` shows its state.
 
 ---
 
@@ -905,14 +905,14 @@ Congratulations! You have Loopar running. Here's what to explore next:
 
 ## Explore the Desk
 
-The sidebar groups modules **by app** (the rail on the left); each app can have its own home page. Press **Ctrl/⌘ + K** anywhere to jump to any list, form, page or record.
+The logo opens every app, and the sidebar lists the modules of the active one; each app can open on its own [dashboard](/dashboards). Press **Ctrl/⌘ + K** anywhere to jump to any list, form, page or record.
 
 | Section | Purpose |
 |---------|--------|
 | **App Manager** | Create, install and update applications |
 | **Entity** | Define data models and views |
 | **Page Builder** | Build public web pages |
-| **Desk Page / Dashboard** | Build app home pages and dashboards |
+| **Dashboard** | Build app homes and dashboards by drag and drop |
 | **Tenant Manager** | Create and manage tenants |
 | **System Settings / Company** | System configuration and organization identity |
 

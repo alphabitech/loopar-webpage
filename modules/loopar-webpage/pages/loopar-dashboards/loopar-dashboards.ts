@@ -2,7 +2,7 @@
 
 import {BaseDocument} from 'loopar';
 
-export default class LooparDeskPages extends BaseDocument {
+export default class LooparDashboards extends BaseDocument {
     constructor(props){
         super(props);
     }

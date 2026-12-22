@@ -574,7 +574,7 @@ this.status = "Active";
 this.total = Number(this.subtotal) + Number(this.tax);   // numeric fields read as number | string
 \`\`\`
 
-Their types come from the definition: a typo in a field name, or a value that isn't one of a \`select\`'s options, is a type error (\`bun run typecheck\`).
+Their types come from the definition: a typo in a field name, or a value that isn't one of a \`select\`'s options, is a type error (\`bun run check\`).
 
 \`\`\`ts
 \`\`\`
@@ -795,7 +795,7 @@ The designer picks the base class from what the definition is:
 | Entity (document) | \`BaseController\` |
 | Single | \`SingleController\` |
 | Page / Form / View / Report | \`PageController\` / \`FormController\` / \`ViewController\` / \`ReportController\` |
-| Desk Page / Print Format | \`DeskPageController\` / \`PrintFormatController\` |
+| Dashboard (of an app) / Print Format | \`DashboardController\` / \`PrintFormatController\` |
 | Contact Form | \`BaseContactFormController\` |
 | Child entity | — no controller: its rows are reached through the parent |
 

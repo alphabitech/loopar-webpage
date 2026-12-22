@@ -50,7 +50,7 @@ You rarely write this by hand: the designer maintains it, and the **element edit
 | **Meta** | \`seo\` | Pages |
 | **Form** | \`input\`, \`password\`, \`date\`, \`date_time\`, \`time\`, \`select\`, \`connection\`, \`radio_group\`, \`textarea\`, \`markdown_input\`, \`checkbox\`, \`switch\`, \`range\`, \`rating\`, \`form_table\`, \`file_input\`, \`image_input\`, \`color_picker\`, \`icon_input\` | Entities, forms |
 | **Print** | \`letterhead\`, \`doc_header\`, \`doc_field\`, \`doc_table\`, \`doc_section\`, \`doc_body\`, \`page_break\` | Print Format Builder only — see [Printing](/printing) |
-| **Desk** | \`shortcut\`, \`number_card\`, \`quick_list\`, \`module_cards\`, \`chart\`, \`dashboard\` | Desk Page Builder only — see [Desk Pages](/desk-pages) |
+| **Dashboard** | \`shortcut\`, \`number_card\`, \`quick_list\`, \`module_cards\`, \`app_links\`, \`chart\`, \`setup_checklist\`, \`recent_documents\`, \`desk_greeting\`, \`system_stats\`, \`activity_feed\` | Dashboards only — see [Dashboards](/dashboards) |
 
 ---
 
